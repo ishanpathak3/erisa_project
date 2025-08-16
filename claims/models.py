@@ -19,8 +19,15 @@ class Claim(models.Model):
     discharge_date = models.DateField()
 
     def __str__(self):
-        return f"{self.patient_name} - {self.status} ({self.insurer_name})"
-    
+        return (
+            f"ID: {self.id}, "
+            f"Patient: {self.patient_name}, "
+            f"Billed: ${self.billed_amount}, "
+            f"Paid: ${self.paid_amount}, "
+            f"Status: {self.status}, "
+            f"Insurer: {self.insurer_name}, "
+            f"Discharge: {self.discharge_date}"
+        )
 
 
 # model for claim detail view
