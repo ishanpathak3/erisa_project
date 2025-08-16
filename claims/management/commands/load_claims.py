@@ -18,6 +18,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         file_path = options["file_path"]
         
+        #  just for testing purposes right now
         # Clear all existing claims before loading new data
         deleted_count, _ = Claim.objects.all().delete()
         self.stdout.write(
