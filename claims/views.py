@@ -13,7 +13,6 @@ def get_combined_activities(claim):
 
     for note in claim.notes.all():
         activities.append({
-            'type': 'note',
             'user': note.user,
             'text': note.text,
             'created_at': note.created_at,
@@ -24,7 +23,6 @@ def get_combined_activities(claim):
 
     for flag in claim.flags.all():
         activities.append({
-            'type': 'flag',
             'user': flag.user,
             'text': flag.reason,
             'created_at': flag.created_at,
@@ -41,7 +39,7 @@ class ClaimListView(ListView):
     model = Claim
     template_name = "claims/claim_list.html"
     context_object_name = "claims"
-    paginate_by = 10
+    paginate_by = 20
 
     def get_queryset(self):
       
