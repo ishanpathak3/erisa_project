@@ -1,4 +1,4 @@
-{% load humanize%}
+{% load humanize %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,10 +6,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ERISA Project</title>
+    <script src="https://unpkg.com/htmx.org@1.7.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@2.8.2/dist/alpine.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.body.addEventListener('htmx:configRequest', (event) => {
+                event.detail.headers['X-CSRFToken'] = "{{ csrf_token }}";
+            });
+        });
+    </script>
 </head>
 
 <body>
-    <h2>Claims List</h2>
+    <h2>Claims Management System</h2>
     <table>
         <thead>
             <tr>
@@ -20,6 +31,7 @@
                 <th>Status</th>
                 <th>Insurer</th>
                 <th>Discharge Date</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -40,14 +52,31 @@
                 </td>
                 <td>{{ c.insurer_name }}</td>
                 <td>{{ c.discharge_date|date:"F j, Y" }}</td>
+                <td>
+                    <button hx-get="{% url 'claim_detail' c.id %}" hx-target="#claim-detail-container"
+                        hx-swap="innerHTML">
+                        View
+                    </button>
+                    <span id="flag-icon-{{ c.id }}" class="flag-icon">
+                        {% if c.active_flags.exists %}
+                        <i class="fas fa-flag" style="color: red; margin-left: 10px;"></i>
+                        {% endif %}
+                    </span>
+                </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="7" class="text-center text-muted">No claims found.</td>
+                <td colspan="8" class="text-center text-muted">No claims found.</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
+
+
+    <div id="claim-detail-container">
+    </div>
+
+
 </body>
 
 </html>

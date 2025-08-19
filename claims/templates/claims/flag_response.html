@@ -1,0 +1,72 @@
+{% load humanize %}
+
+<!-- Targets the button text and the text box area  -->
+<div id="flag-button-container">
+
+    <!-- display the unflagged state -->
+    {% if not claim.active_flags.exists %}
+    <form method="POST" action="{% url 'flag_claim' claim.id %}" hx-post="{% url 'flag_claim' claim.id %}"
+        hx-target="#flag-button-container" hx-swap="outerHTML">
+        {% csrf_token %}
+        <div id="reason-container">
+            <input type="text" name="reason" id="reason" required placeholder="Enter reason for flagging...">
+        </div>
+        <button type="submit" id="flag-btn">Flag this Claim</button>
+    </form>
+    {% endif %}
+
+    <!-- display the flagged state and unflagging functionality -->
+    {% if claim.active_flags.exists %}
+    <form method="POST" action="{% url 'unflag_claim' claim.id %}" hx-post="{% url 'unflag_claim' claim.id %}"
+        hx-target="#flag-button-container" hx-swap="outerHTML">
+        {% csrf_token %}
+        <button type="submit" id="unflag-btn">Unflag this Claim</button>
+    </form>
+    {% endif %}
+</div>
+
+<!-- Targets the flag icon on the list  -->
+<span id="flag-icon-{{ claim.id }}" class="flag-icon" hx-swap-oob="true">
+    {% if claim.active_flags.exists %}
+    <i class="fas fa-flag" style="color: red; margin-left: 10px;"></i>
+    {% endif %}
+</span>
+
+<!-- targets the notes section  -->
+<div id="claim-interaction" class="claim-interaction" hx-swap-oob="true">
+    <h4>Annotation and Notes</h4>
+
+    {% if claim.notes.all or claim.flags.all %}
+    <ul>
+        {% for activity in claim.notes.all %}
+        <li>
+            {% if activity.user %}
+            <strong>{{ activity.user.username }}:</strong>
+            {% else %}
+            <strong>Anonymous:</strong>
+            {% endif %}
+            {{ activity.text }} <br>
+            <small>{{ activity.created_at|naturaltime }}</small>
+        </li>
+        {% endfor %}
+
+        <!-- Show active flags in red -->
+        {% for flag in claim.active_flags %}
+        <li style="color: red;">
+            <strong>Active Flag:</strong> {{ flag.reason }}
+        </li>
+        {% endfor %}
+
+        <!-- Show inactive flags in normal color -->
+        {% for flag in claim.flags.all %}
+        {% if not flag.is_active %}
+        <li>
+            <strong>Previous Flag:</strong> {{ flag.reason }} <small>(Resolved)</small>
+        </li>
+        {% endif %}
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No activities available for this claim.</p>
+    {% endif %}
+</div>

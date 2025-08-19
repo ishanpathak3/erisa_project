@@ -1,0 +1,77 @@
+{% load humanize %}
+<div class="claim-details">
+    <h3>Claim Details for {{ claim.patient_name }}</h3>
+    <p><strong>CPT Codes:</strong> {{ claim_detail.cpt_codes }}</p>
+    <p><strong>Denial Reason:</strong> {{ claim_detail.denial_reason }}</p>
+    <p><strong>Claim Status:</strong> {{ claim.status }}</p>
+    <p><strong>Paid Amount:</strong> ${{ claim.paid_amount|floatformat:2|intcomma }}</p>
+    <p><strong>Discharge Date:</strong> {{ claim.discharge_date|date:"F j, Y" }}</p>
+</div>
+
+<div id="claim-interaction">
+    <h4>Annotation and Notes</h4>
+
+    {% if claim.notes.all or claim.flags.all %}
+    <ul>
+        {% for activity in claim.notes.all %}
+        <li>
+            {% if activity.user %}
+            <strong>{{ activity.user.username }}:</strong>
+            {% else %}
+            <strong>Anonymous:</strong>
+            {% endif %}
+            {{ activity.text }} <br>
+            <small>{{ activity.created_at|naturaltime }}</small>
+        </li>
+        {% endfor %}
+
+        <!-- Show active flags in red -->
+        {% for flag in claim.active_flags %}
+        <li style="color: red;">
+            <strong>Active Flag:</strong> {{ flag.reason }}
+        </li>
+        {% endfor %}
+
+        <!-- Show inactive flags in normal color -->
+        {% for flag in claim.flags.all %}
+        {% if not flag.is_active %}
+        <li>
+            <strong>Previous Flag:</strong> {{ flag.reason }} <small>(Resolved)</small>
+        </li>
+        {% endif %}
+        {% endfor %}
+
+        <!-- for reference just in case i need to make sure i need something added later -->
+        <!-- {% for activity in claim.flags.all %}
+        <li style="color: red;"> 
+            {% if activity.user %}
+            <strong>{{ activity.user.username }} (Flag):</strong>
+            {% else %}
+            <strong>Anonymous (Flag):</strong>
+            {% endif %}
+            {{ activity.reason }} <br>
+            <small>{{ activity.created_at|naturaltime }}</small>
+        </li>
+        {% endfor %} -->
+    </ul>
+    {% else %}
+    <p>No activities available for this claim.</p>
+    {% endif %}
+</div>
+
+<div class="quick-action">
+    <h4>Quick Actions</h4>
+
+    <!-- Flagging Action -->
+    <div id="flag-button-container">
+        {% include 'claims/flag_button.html' %}
+    </div>
+
+
+
+    <!-- Notes Action -->
+    <div class="notes-action">
+        <button id="add-note-button">Add Note</button>
+    </div>
+</div>
+</script>

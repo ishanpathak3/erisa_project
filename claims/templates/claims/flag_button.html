@@ -1,0 +1,24 @@
+<!-- display the unflagged state -->
+{% if not claim.active_flags.exists %}
+<form method="POST" action="{% url 'flag_claim' claim.id %}" 
+      hx-post="{% url 'flag_claim' claim.id %}" 
+      hx-target="#flag-button-container" 
+      hx-swap="outerHTML">
+    {% csrf_token %}
+    <div id="reason-container">
+        <input type="text" name="reason" id="reason" required placeholder="Enter reason for flagging...">
+    </div>
+    <button type="submit" id="flag-btn">Flag this Claim</button>
+</form>
+{% endif %}
+
+<!-- display the flagged state and unflagging functionality -->
+{% if claim.active_flags.exists %}
+<form method="POST" action="{% url 'unflag_claim' claim.id %}" 
+      hx-post="{% url 'unflag_claim' claim.id %}" 
+      hx-target="#flag-button-container" 
+      hx-swap="outerHTML">
+    {% csrf_token %}
+    <button type="submit" id="unflag-btn">Unflag this Claim</button>
+</form>
+{% endif %}
