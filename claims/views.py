@@ -2,7 +2,7 @@ from django.views.generic import ListView
 from .models import Claim, ClaimDetail, Flag, Note
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
-from django.template.loader import render_to_string
+from django.db.models import Q
 
 
 
@@ -45,6 +45,12 @@ class ClaimListView(ListView):
     def get_queryset(self):
       
         queryset = Claim.objects.all()
+        search_query = self.request.GET.get('search')
+        if search_query:
+            queryset = queryset.filter(
+                Q(patient_name__icontains=search_query) | 
+                Q(id__icontains=search_query)
+            )
 
         for claim in queryset:
             # Attach active flags directly to the claim object
