@@ -1,0 +1,96 @@
+{% load humanize%}
+<div id="claims-table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Claim ID</th>
+                <th>Patient</th>
+                <th>Billed</th>
+                <th>Paid</th>
+                <th>Status</th>
+                <th>Insurer</th>
+                <th>Discharge Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="claims-table-conntainer">
+            {% for c in claims %}
+            <tr>
+                <td>{{ c.id }}</td>
+                <td>{{ c.patient_name }}</td>
+                <td>${{ c.billed_amount|floatformat:2|intcomma }}</td>
+                <td>${{ c.paid_amount|floatformat:2|intcomma }}</td>
+                <td>
+                    {% if c.status == "Denied" %}
+                    <span>{{ c.status }}</span>
+                    {% elif c.status == "Paid" %}
+                    <span>{{ c.status }}</span>
+                    {% else %}
+                    <span>{{ c.status }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ c.insurer_name }}</td>
+                <td>{{ c.discharge_date|date:"F j, Y" }}</td>
+                <td>
+                    <button hx-get="{% url 'claim_detail' c.id %}" hx-target="#claim-detail-container"
+                        hx-swap="innerHTML">
+                        View
+                    </button>
+                    <span id="flag-icon-{{ c.id }}" class="flag-icon">
+                        {% if c.active_flags.exists %}
+                        <i class="fas fa-flag" style="color: red; margin-left: 10px;"></i>
+                        {% endif %}
+                    </span>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center text-muted">No claims found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination controls with HTMX attributes -->
+    {% if is_paginated %}
+    <div class="pagination">
+        <span>
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" hx-get="?page={{ page_obj.previous_page_number }}"
+                hx-target="#claims-table-container" hx-swap="outerHTML" hx-push-url="true"
+                hx-indicator=".loading-indicator">&laquo; Previous</a>
+            {% else %}
+            <span class="disabled">&laquo; Previous</span>
+            {% endif %}
+        </span>
+
+        <span class="current-page">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <!-- Simple page jump with HTMX -->
+       <input type="number" id="pageJump" name="page" min="1" max="{{ page_obj.paginator.num_pages }}" 
+           placeholder="{{ page_obj.number }}" style="width:50px; text-align:center;"
+           hx-get="{{ request.path }}"
+           hx-target="#claims-table-container"
+           hx-swap="outerHTML"
+           hx-push-url="true"
+           hx-trigger="keyup[key=='Enter' && this.value!='']"
+           hx-include="this">
+
+
+        <span>
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" hx-get="?page={{ page_obj.next_page_number }}"
+                hx-target="#claims-table-container" hx-swap="outerHTML" hx-push-url="true"
+                hx-indicator=".loading-indicator">Next &raquo;</a>
+            {% else %}
+            <span class="disabled">Next &raquo;</span>
+            {% endif %}
+        </span>
+    </div>
+    {% endif %}
+
+    <!-- Loading indicator (hidden by default) -->
+    <div class="loading-indicator" style="display: none;">
+        Loading...
+    </div>
+
+</div>

@@ -2,6 +2,7 @@ from django.views.generic import ListView
 from .models import Claim, ClaimDetail, Flag, Note
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
+from django.template.loader import render_to_string
 
 
 
@@ -50,6 +51,15 @@ class ClaimListView(ListView):
             claim.active_flags = claim.flags.filter(is_active=True)
 
         return queryset
+    
+    def render_to_response(self, context, **response_kwargs):
+        # Check if this is an HTMX request
+        if self.request.headers.get('HX-Request'):
+            # Return just the table template for HTMX requests
+            return render(self.request, "claims/claim_table.html", context)
+        
+        # Regular request - render full page
+        return super().render_to_response(context, **response_kwargs)
 
 
 def claim_detail(request, claim_id):

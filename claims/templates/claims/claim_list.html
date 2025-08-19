@@ -34,79 +34,8 @@
         <button type="submit" class="search-button">Search</button>
     </form>
     </div> -->
-    <table>
-        <thead>
-            <tr>
-                <th>Claim ID</th>
-                <th>Patient</th>
-                <th>Billed</th>
-                <th>Paid</th>
-                <th>Status</th>
-                <th>Insurer</th>
-                <th>Discharge Date</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for c in claims %}
-            <tr>
-                <td>{{ c.id }}</td>
-                <td>{{ c.patient_name }}</td>
-                <td>${{ c.billed_amount|floatformat:2|intcomma }}</td>
-                <td>${{ c.paid_amount|floatformat:2|intcomma }}</td>
-                <td>
-                    {% if c.status == "Denied" %}
-                    <span>{{ c.status }}</span>
-                    {% elif c.status == "Paid" %}
-                    <span>{{ c.status }}</span>
-                    {% else %}
-                    <span>{{ c.status }}</span>
-                    {% endif %}
-                </td>
-                <td>{{ c.insurer_name }}</td>
-                <td>{{ c.discharge_date|date:"F j, Y" }}</td>
-                <td>
-                    <button hx-get="{% url 'claim_detail' c.id %}" hx-target="#claim-detail-container"
-                        hx-swap="innerHTML">
-                        View
-                    </button>
-                    <span id="flag-icon-{{ c.id }}" class="flag-icon">
-                        {% if c.active_flags.exists %}
-                        <i class="fas fa-flag" style="color: red; margin-left: 10px;"></i>
-                        {% endif %}
-                    </span>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="8" class="text-center text-muted">No claims found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
-    <!-- Pagination controls -->
-    {% if is_paginated %}
-    <div class="pagination">
-        <span>
-            {% if page_obj.has_previous %}
-            <a href="?page={{ page_obj.previous_page_number }}">&laquo; Previous</a>
-            {% else %}
-            <span>&laquo; Previous</span>
-            {% endif %}
-        </span>
-
-        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-
-        <span>
-            {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}">Next &raquo;</a>
-            {% else %}
-            <span>Next &raquo;</span>
-            {% endif %}
-        </span>
-    </div>
-    {% endif %}
+    {% include "claims/claim_table.html" %}
+    
 
     <div id="claim-detail-container">
     </div>
