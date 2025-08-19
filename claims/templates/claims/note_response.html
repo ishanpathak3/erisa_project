@@ -1,0 +1,63 @@
+{% load humanize %}
+<div id="note-form-container">
+    <form hx-post="{% url 'add_note' claim.id %}" 
+          hx-target="#note-form-container" 
+          hx-swap="outerHTML">
+        {% csrf_token %}
+        <input type="text" name="note_text" id="note_text" required placeholder="Add a note.....">
+        <button type="submit" id="add-note-button">Add Note</button>
+    </form>
+</div>
+
+<div id="claim-interaction" class="claim-interaction" hx-swap-oob="true">
+   <h4>Annotation and Notes</h4>
+
+    {% if combined_activities %}
+    <ul>
+        {% for activity in combined_activities %}
+        <li {% if activity.is_flag and activity.is_active %}style="color: red;" {% elif activity.is_flag and not
+            activity.is_active %}style="color: gray;" {% endif %}>
+            {% if activity.user %}
+            <strong>
+                {{ activity.user.username }}
+                {% if activity.is_flag %}
+                (
+                {% if activity.is_active %}
+                Flag
+                {% else %}
+                Previous Flag
+                {% endif %}
+                )
+                {% endif %}
+                :
+            </strong>
+            {% else %}
+            <strong>
+                Anonymous
+                {% if activity.is_flag %}
+                (
+                {% if activity.is_active %}
+                Flag
+                {% else %}
+                Previous Flag
+                {% endif %}
+                )
+                {% endif %}
+                :
+            </strong>
+            {% endif %}
+
+            {{ activity.text }}
+            {% if activity.is_flag and not activity.is_active %}
+            <small>(Resolved)</small>
+            {% endif %}
+            <br>
+            <small>{{ activity.created_at|naturaltime }}</small>
+        </li>
+        {% endfor %}
+
+    </ul>
+    {% else %}
+    <p>No activities available for this claim.</p>
+    {% endif %}
+</div>

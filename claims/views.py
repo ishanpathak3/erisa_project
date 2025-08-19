@@ -1,7 +1,41 @@
 from django.views.generic import ListView
-from .models import Claim, ClaimDetail, Flag
+from .models import Claim, ClaimDetail, Flag, Note
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
+
+
+
+# helper method to chronologically order both notes and flags 
+def get_combined_activities(claim):
+    """Combine notes and flags into a single chronologically ordered list"""
+    activities = []
+
+
+    for note in claim.notes.all():
+        activities.append({
+            'type': 'note',
+            'user': note.user,
+            'text': note.text,
+            'created_at': note.created_at,
+            'is_active': True ,
+            'is_flag': False, 
+        })
+
+
+    for flag in claim.flags.all():
+        activities.append({
+            'type': 'flag',
+            'user': flag.user,
+            'text': flag.reason,
+            'created_at': flag.created_at,
+            'is_active': flag.is_active,
+            'is_flag': True, 
+        })
+
+    # Sort by newest first
+    activities.sort(key=lambda x: x['created_at'], reverse=True)
+    return activities
+
 
 class ClaimListView(ListView):
     model = Claim
@@ -10,33 +44,38 @@ class ClaimListView(ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        # Get all claims
+      
         queryset = Claim.objects.all()
-        
-    
+
         for claim in queryset:
             # Attach active flags directly to the claim object
             claim.active_flags = claim.flags.filter(is_active=True)
 
         return queryset
 
+
 def claim_detail(request, claim_id):
     claim = get_object_or_404(Claim, id=claim_id)
-    claim_detail = get_object_or_404(ClaimDetail, claim = claim)
+    claim_detail = get_object_or_404(ClaimDetail, claim=claim)
 
     claim.active_flags = claim.flags.filter(is_active=True)
-    
-    return render(request, 'claims/claim_detail.html', {'claim': claim, 'claim_detail': claim_detail})
 
+    combined_activities = get_combined_activities(claim)
+
+    return render(request, 'claims/claim_detail.html', {
+        'claim': claim,
+        'claim_detail': claim_detail,
+        'combined_activities': combined_activities
+    })
 
 
 def flag_claim(request, claim_id):
     claim = get_object_or_404(Claim, id=claim_id)
     reason = request.POST.get('reason', '').strip()
-    
+
     if not reason:
         return HttpResponse("Reason is required", status=400)
-    
+
     # Create new flag
     Flag.objects.create(
         claim=claim,
@@ -44,33 +83,63 @@ def flag_claim(request, claim_id):
         reason=reason,
         is_active=True
     )
-    
-    # ADD THIS LINE - Attach active flags like in your ListView
+
+   
     claim.active_flags = claim.flags.filter(is_active=True)
-    
-    # Get updated data for context
+
+
     claim_detail = get_object_or_404(ClaimDetail, claim=claim)
-    
-    # Return the multi-target response
+
+    combined_activities = get_combined_activities(claim)
+
     return render(request, 'claims/flag_response.html', {
-        'claim': claim, 
-        'claim_detail': claim_detail
+        'claim': claim,
+        'claim_detail': claim_detail,
+        'combined_activities': combined_activities
     })
+
 
 def unflag_claim(request, claim_id):
     claim = get_object_or_404(Claim, id=claim_id)
-    
-    # Deactivate all flags for this claim
+
+  
     claim.flags.filter(is_active=True).update(is_active=False)
-    
-    # ADD THIS LINE - Attach active flags like in your ListView
+
     claim.active_flags = claim.flags.filter(is_active=True)
-    
-    # Get updated data for context
+
+
     claim_detail = get_object_or_404(ClaimDetail, claim=claim)
-    
-    # Return the multi-target response
+
+    combined_activities = get_combined_activities(claim)
+
     return render(request, 'claims/flag_response.html', {
-        'claim': claim, 
-        'claim_detail': claim_detail
+        'claim': claim,
+        'claim_detail': claim_detail,
+        'combined_activities': combined_activities
+    })
+
+
+def add_note(request, claim_id):
+    claim = get_object_or_404(Claim, id=claim_id)
+    note_text = request.POST.get('note_text', '').strip()
+
+    if not note_text:
+        return HttpResponse("Note text is required", status=400)
+
+    # Create new note
+    Note.objects.create(
+        claim=claim,
+        user=request.user if request.user.is_authenticated else None,
+        text=note_text
+    )
+
+
+    claim_detail = get_object_or_404(ClaimDetail, claim=claim)
+
+    combined_activities = get_combined_activities(claim)
+
+    return render(request, 'claims/note_response.html', {
+        'claim': claim,
+        'claim_detail': claim_detail,
+        'combined_activities': combined_activities
     })

@@ -8,51 +8,53 @@
     <p><strong>Discharge Date:</strong> {{ claim.discharge_date|date:"F j, Y" }}</p>
 </div>
 
-<div id="claim-interaction">
+<div id="claim-interaction" class="claim-interaction">
     <h4>Annotation and Notes</h4>
 
-    {% if claim.notes.all or claim.flags.all %}
+    {% if combined_activities %}
     <ul>
-        {% for activity in claim.notes.all %}
-        <li>
+        {% for activity in combined_activities %}
+        <li {% if activity.is_flag and activity.is_active %}style="color: red;" {% elif activity.is_flag and not
+            activity.is_active %}style="color: gray;" {% endif %}>
             {% if activity.user %}
-            <strong>{{ activity.user.username }}:</strong>
+            <strong>
+                {{ activity.user.username }}
+                {% if activity.is_flag %}
+                (
+                {% if activity.is_active %}
+                Flag
+                {% else %}
+                Previous Flag
+                {% endif %}
+                )
+                {% endif %}
+                :
+            </strong>
             {% else %}
-            <strong>Anonymous:</strong>
+            <strong>
+                Anonymous
+                {% if activity.is_flag %}
+                (
+                {% if activity.is_active %}
+                Flag
+                {% else %}
+                Previous Flag
+                {% endif %}
+                )
+                {% endif %}
+                :
+            </strong>
             {% endif %}
-            {{ activity.text }} <br>
+
+            {{ activity.text }}
+            {% if activity.is_flag and not activity.is_active %}
+            <small>(Resolved)</small>
+            {% endif %}
+            <br>
             <small>{{ activity.created_at|naturaltime }}</small>
         </li>
         {% endfor %}
 
-        <!-- Show active flags in red -->
-        {% for flag in claim.active_flags %}
-        <li style="color: red;">
-            <strong>Active Flag:</strong> {{ flag.reason }}
-        </li>
-        {% endfor %}
-
-        <!-- Show inactive flags in normal color -->
-        {% for flag in claim.flags.all %}
-        {% if not flag.is_active %}
-        <li>
-            <strong>Previous Flag:</strong> {{ flag.reason }} <small>(Resolved)</small>
-        </li>
-        {% endif %}
-        {% endfor %}
-
-        <!-- for reference just in case i need to make sure i need something added later -->
-        <!-- {% for activity in claim.flags.all %}
-        <li style="color: red;"> 
-            {% if activity.user %}
-            <strong>{{ activity.user.username }} (Flag):</strong>
-            {% else %}
-            <strong>Anonymous (Flag):</strong>
-            {% endif %}
-            {{ activity.reason }} <br>
-            <small>{{ activity.created_at|naturaltime }}</small>
-        </li>
-        {% endfor %} -->
     </ul>
     {% else %}
     <p>No activities available for this claim.</p>
@@ -64,14 +66,39 @@
 
     <!-- Flagging Action -->
     <div id="flag-button-container">
-        {% include 'claims/flag_button.html' %}
+        <!-- display the unflagged state -->
+        {% if not claim.active_flags.exists %}
+        <form method="POST" action="{% url 'flag_claim' claim.id %}" hx-post="{% url 'flag_claim' claim.id %}"
+            hx-target="#flag-button-container" hx-swap="outerHTML">
+            {% csrf_token %}
+            <div id="reason-container">
+                <input type="text" name="reason" id="reason" required placeholder="Enter reason for flagging...">
+            </div>
+            <button type="submit" id="flag-btn">Flag this Claim</button>
+        </form>
+        {% endif %}
+
+        <!-- display the flagged state and unflagging functionality -->
+        {% if claim.active_flags.exists %}
+        <form method="POST" action="{% url 'unflag_claim' claim.id %}" hx-post="{% url 'unflag_claim' claim.id %}"
+            hx-target="#flag-button-container" hx-swap="outerHTML">
+            {% csrf_token %}
+            <button type="submit" id="unflag-btn">Unflag this Claim</button>
+        </form>
+        {% endif %}
     </div>
 
 
 
     <!-- Notes Action -->
     <div class="notes-action">
-        <button id="add-note-button">Add Note</button>
+        <div id="note-form-container">
+            <form hx-post="{% url 'add_note' claim.id %}" hx-target="#note-form-container" hx-swap="outerHTML">
+                {% csrf_token %}
+                <input type="text" name="note_text" id="note_text" required placeholder="Add a note.....">
+                <button type="submit" id="add-note-button">Add Note</button>
+            </form>
+        </div>
     </div>
 </div>
 </script>

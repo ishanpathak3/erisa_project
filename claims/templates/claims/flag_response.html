@@ -34,37 +34,52 @@
 
 <!-- targets the notes section  -->
 <div id="claim-interaction" class="claim-interaction" hx-swap-oob="true">
-    <h4>Annotation and Notes</h4>
+   <h4>Annotation and Notes</h4>
 
-    {% if claim.notes.all or claim.flags.all %}
+    {% if combined_activities %}
     <ul>
-        {% for activity in claim.notes.all %}
-        <li>
+        {% for activity in combined_activities %}
+        <li {% if activity.is_flag and activity.is_active %}style="color: red;" {% elif activity.is_flag and not
+            activity.is_active %}style="color: gray;" {% endif %}>
             {% if activity.user %}
-            <strong>{{ activity.user.username }}:</strong>
+            <strong>
+                {{ activity.user.username }}
+                {% if activity.is_flag %}
+                (
+                {% if activity.is_active %}
+                Flag
+                {% else %}
+                Previous Flag
+                {% endif %}
+                )
+                {% endif %}
+                :
+            </strong>
             {% else %}
-            <strong>Anonymous:</strong>
+            <strong>
+                Anonymous
+                {% if activity.is_flag %}
+                (
+                {% if activity.is_active %}
+                Flag
+                {% else %}
+                Previous Flag
+                {% endif %}
+                )
+                {% endif %}
+                :
+            </strong>
             {% endif %}
-            {{ activity.text }} <br>
+
+            {{ activity.text }}
+            {% if activity.is_flag and not activity.is_active %}
+            <small>(Resolved)</small>
+            {% endif %}
+            <br>
             <small>{{ activity.created_at|naturaltime }}</small>
         </li>
         {% endfor %}
 
-        <!-- Show active flags in red -->
-        {% for flag in claim.active_flags %}
-        <li style="color: red;">
-            <strong>Active Flag:</strong> {{ flag.reason }}
-        </li>
-        {% endfor %}
-
-        <!-- Show inactive flags in normal color -->
-        {% for flag in claim.flags.all %}
-        {% if not flag.is_active %}
-        <li>
-            <strong>Previous Flag:</strong> {{ flag.reason }} <small>(Resolved)</small>
-        </li>
-        {% endif %}
-        {% endfor %}
     </ul>
     {% else %}
     <p>No activities available for this claim.</p>
