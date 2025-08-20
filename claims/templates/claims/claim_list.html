@@ -22,24 +22,17 @@
 <body>
     <h2>Claims Management System</h2>
     <div class="search-filter" x-data="{ 
-        search: '{{ request.GET.search|default:'' }}',
-        status: '{{ request.GET.status|default:'' }}',
-        flag_status: '{{ request.GET.flag_status|default:'' }}',
         showFilters: false,
+    
         clearSearch() {
-            this.search = '';
-            this.status = '';
-            this.flag_status = '';
+            document.querySelector('#claim-filter-form').reset();
             window.history.replaceState({}, '', '{{ request.path }}');
+
             // Trigger HTMX request to clear URL
             htmx.ajax('GET', '{{ request.path }}', {
                 target: '#claims-table-container',
                 swap: 'outerHTML',
-                values: {
-                    search: this.search,
-                    status: this.status,
-                    flag_status: this.flag_status
-                }
+                values: {}
             });
         }
      }">
@@ -48,42 +41,48 @@
         <form id="claim-filter-form" method="get" @submit.prevent>
 
             <input type="text" name="search" placeholder="Search by patient or claim ID..." class="search-input"
-                x-model="search" hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                hx-trigger="keyup changed delay:500ms" hx-include="[name='search'], [name='status'], [name='flag_status']">
-            <button type="button" class="clear-button" @click="clearSearch()">
-                <i class="fas fa-times"></i> Clear
+                hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
+                hx-trigger="keyup changed delay:500ms" hx-include="#claim-filter-form">
+
+            <button @click="showFilters = !showFilters" class="filter-button">
+                <i class="fas fa-filter"></i> Filters
             </button>
-        </form>
 
-
-
-        <button @click="showFilters = !showFilters" class="filter-button">
-            <i class="fas fa-filter"></i> Filters
-        </button>
+            <button type="button" class="clear-button" @click="clearSearch()">
+                <i class="fas fa-times"></i> Clear All
+            </button>
 
             <div x-show="showFilters" x-transition class="filter-container">
 
-                <select name="status" x-model="status" hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                    hx-swap="outerHTML" hx-trigger="change" hx-include="[name='search'], [name='status'], [name='flag_status']">
+                <select name="status" hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
+                    hx-swap="outerHTML" hx-trigger="change" hx-include="#claim-filter-form">
                     <option value="">All Statuses</option>
                     <option value="Denied">Denied</option>
                     <option value="Paid">Paid</option>
                     <option value="Under Review">Under Review</option>
                 </select>
 
-                <select name="flag_status" x-model="flag_status"  hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                    hx-swap="outerHTML" hx-trigger="change" hx-include="[name='search'], [name='status'], [name='flag_status']">
+                <select name="flag_status" hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
+                    hx-swap="outerHTML" hx-trigger="change" hx-include="#claim-filter-form">
                     <option value="">Flag Status</option>
-                    <option value="flagged" {% if request.GET.flag_status == "flagged" %}selected{% endif %}>Flagged Only
+                    <option value="flagged">Flagged Only</option>
+                    <option value="unflagged">Unflagged Only</option>
+                </select>
+
+                <select name="insurer_name" hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
+                    hx-swap="outerHTML" hx-trigger="change" hx-include="#claim-filter-form">
+                    <option value="">All Insurers</option>
+                    {% for insurer in insurer_options %}
+                    <option value="{{ insurer }}" {% if request.GET.insurer_name == insurer %}selected{% endif %}>
+                        {{ insurer }}
                     </option>
-                    <option value="unflagged" {% if request.GET.flag_status == "unflagged" %}selected{% endif %}>Unflagged
-                        Only</option>
+                    {% endfor %}
                 </select>
 
                 <button class="filter-option">Option 2</button>
                 <button class="filter-option">Option 3</button>
             </div>
-
+        </form>
 
     </div>
     {% include "claims/claim_table.html" %}

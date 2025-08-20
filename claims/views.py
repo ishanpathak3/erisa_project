@@ -54,6 +54,7 @@ class ClaimListView(ListView):
         search_query = self.request.GET.get('search')
         status_filter = self.request.GET.get('status')
         flag_status = self.request.GET.get('flag_status')
+        insurer_name = self.request.GET.get('insurer_name')
 
         if search_query:
             queryset = queryset.filter(
@@ -69,9 +70,18 @@ class ClaimListView(ListView):
         elif flag_status == 'unflagged':
             queryset = queryset.filter(active_flag_count=0)
 
+        if insurer_name:
+            queryset = queryset.filter(insurer_name=insurer_name)
+
         return queryset.order_by('-discharge_date')
         # return queryset
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Get distinct insurer names for dropdown
+        context['insurer_options'] = Claim.objects.values_list('insurer_name', flat=True).distinct().order_by('insurer_name')
+        return context 
+    
     def render_to_response(self, context, **response_kwargs):
         # Check if this is an HTMX request
         if self.request.headers.get('HX-Request'):
