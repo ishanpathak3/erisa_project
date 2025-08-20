@@ -2,25 +2,22 @@ from django.views.generic import ListView
 from .models import Claim, ClaimDetail, Flag, Note
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404
-from django.db.models import Q
+from django.db.models import Q, Count, Prefetch
 
 
-
-# helper method to chronologically order both notes and flags 
+# helper method to chronologically order both notes and flags
 def get_combined_activities(claim):
     """Combine notes and flags into a single chronologically ordered list"""
     activities = []
-
 
     for note in claim.notes.all():
         activities.append({
             'user': note.user,
             'text': note.text,
             'created_at': note.created_at,
-            'is_active': True ,
-            'is_flag': False, 
+            'is_active': True,
+            'is_flag': False,
         })
-
 
     for flag in claim.flags.all():
         activities.append({
@@ -28,7 +25,7 @@ def get_combined_activities(claim):
             'text': flag.reason,
             'created_at': flag.created_at,
             'is_active': flag.is_active,
-            'is_flag': True, 
+            'is_flag': True,
         })
 
     # Sort by newest first
@@ -40,30 +37,47 @@ class ClaimListView(ListView):
     model = Claim
     template_name = "claims/claim_list.html"
     context_object_name = "claims"
-    paginate_by = 20
+    paginate_by = 15
 
     def get_queryset(self):
-      
-        queryset = Claim.objects.all()
+
+        queryset = Claim.objects.prefetch_related(
+            Prefetch(
+                'flags',
+                queryset=Flag.objects.filter(is_active=True),
+                to_attr='active_flags'
+            )
+        ).annotate(
+            active_flag_count=Count('flags', filter=Q(flags__is_active=True))
+        )
+
         search_query = self.request.GET.get('search')
+        status_filter = self.request.GET.get('status')
+        flag_status = self.request.GET.get('flag_status')
+
         if search_query:
             queryset = queryset.filter(
-                Q(patient_name__icontains=search_query) | 
+                Q(patient_name__icontains=search_query) |
                 Q(id__icontains=search_query)
             )
 
-        for claim in queryset:
-            # Attach active flags directly to the claim object
-            claim.active_flags = claim.flags.filter(is_active=True)
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
 
-        return queryset
-    
+        if flag_status == 'flagged':
+            queryset = queryset.filter(active_flag_count__gt=0)
+        elif flag_status == 'unflagged':
+            queryset = queryset.filter(active_flag_count=0)
+
+        return queryset.order_by('-discharge_date')
+        # return queryset
+
     def render_to_response(self, context, **response_kwargs):
         # Check if this is an HTMX request
         if self.request.headers.get('HX-Request'):
             # Return just the table template for HTMX requests
             return render(self.request, "claims/claim_table.html", context)
-        
+
         # Regular request - render full page
         return super().render_to_response(context, **response_kwargs)
 
@@ -98,9 +112,7 @@ def flag_claim(request, claim_id):
         is_active=True
     )
 
-   
     claim.active_flags = claim.flags.filter(is_active=True)
-
 
     claim_detail = get_object_or_404(ClaimDetail, claim=claim)
 
@@ -116,11 +128,9 @@ def flag_claim(request, claim_id):
 def unflag_claim(request, claim_id):
     claim = get_object_or_404(Claim, id=claim_id)
 
-  
     claim.flags.filter(is_active=True).update(is_active=False)
 
     claim.active_flags = claim.flags.filter(is_active=True)
-
 
     claim_detail = get_object_or_404(ClaimDetail, claim=claim)
 
@@ -146,7 +156,6 @@ def add_note(request, claim_id):
         user=request.user if request.user.is_authenticated else None,
         text=note_text
     )
-
 
     claim_detail = get_object_or_404(ClaimDetail, claim=claim)
 

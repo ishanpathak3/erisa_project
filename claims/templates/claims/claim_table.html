@@ -37,7 +37,7 @@
                         View
                     </button>
                     <span id="flag-icon-{{ c.id }}" class="flag-icon">
-                        {% if c.active_flags.exists %}
+                        {% if c.active_flags %}
                         <i class="fas fa-flag" style="color: red; margin-left: 10px;"></i>
                         {% endif %}
                     </span>
@@ -53,7 +53,7 @@
         <span>
             {% if page_obj.has_previous %}
             <a href="?page={{ page_obj.previous_page_number }}" hx-get="?page={{ page_obj.previous_page_number }}"
-                hx-target="#claims-table-container" hx-swap="outerHTML" hx-push-url="true"
+                hx-target="#claims-table-container" hx-swap="outerHTML"
                 hx-indicator=".loading-indicator">&laquo; Previous</a>
             {% else %}
             <span class="disabled">&laquo; Previous</span>
@@ -62,20 +62,16 @@
 
         <span class="current-page">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
         <!-- Simple page jump with HTMX -->
-       <input type="number" id="pageJump" name="page" min="1" max="{{ page_obj.paginator.num_pages }}" 
-           placeholder="{{ page_obj.number }}" style="width:50px; text-align:center;"
-           hx-get="{{ request.path }}"
-           hx-target="#claims-table-container"
-           hx-swap="outerHTML"
-           hx-push-url="true"
-           hx-trigger="keyup[key=='Enter' && this.value!='']"
-           hx-include="this">
+        <input type="number" id="pageJump" name="page" min="1" max="{{ page_obj.paginator.num_pages }}"
+            placeholder="{{ page_obj.number }}" style="width:50px; text-align:center;" hx-get="{{ request.path }}"
+            hx-target="#claims-table-container" hx-swap="outerHTML"
+            hx-trigger="keyup[key=='Enter' && this.value!='']" hx-include="this">
 
 
         <span>
             {% if page_obj.has_next %}
             <a href="?page={{ page_obj.next_page_number }}" hx-get="?page={{ page_obj.next_page_number }}"
-                hx-target="#claims-table-container" hx-swap="outerHTML" hx-push-url="true"
+                hx-target="#claims-table-container" hx-swap="outerHTML"
                 hx-indicator=".loading-indicator">Next &raquo;</a>
             {% else %}
             <span class="disabled">Next &raquo;</span>
@@ -88,5 +84,5 @@
     <div class="loading-indicator" style="display: none;">
         Loading...
     </div>
-    
+
 </div>
