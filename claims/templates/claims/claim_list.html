@@ -42,7 +42,7 @@
 
             <input type="text" name="search" placeholder="Search by patient or claim ID..." class="search-input"
                 hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                hx-trigger="keyup changed delay:500ms" hx-include="#claim-filter-form">
+                hx-trigger="keyup changed delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
 
             <button @click="showFilters = !showFilters" class="filter-button">
                 <i class="fas fa-filter"></i> Filters
@@ -55,7 +55,7 @@
             <div x-show="showFilters" x-transition class="filter-container">
 
                 <select name="status" hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                    hx-swap="outerHTML" hx-trigger="change" hx-include="#claim-filter-form">
+                    hx-swap="outerHTML" hx-trigger="change" hx-include="#claim-filter-form" hx-push-url="true">
                     <option value="">All Statuses</option>
                     <option value="Denied">Denied</option>
                     <option value="Paid">Paid</option>
@@ -63,14 +63,14 @@
                 </select>
 
                 <select name="flag_status" hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                    hx-swap="outerHTML" hx-trigger="change" hx-include="#claim-filter-form">
+                    hx-swap="outerHTML" hx-trigger="change" hx-include="#claim-filter-form" hx-push-url="true">
                     <option value="">Flag Status</option>
                     <option value="flagged">Flagged Only</option>
                     <option value="unflagged">Unflagged Only</option>
                 </select>
 
                 <select name="insurer_name" hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                    hx-swap="outerHTML" hx-trigger="change" hx-include="#claim-filter-form">
+                    hx-swap="outerHTML" hx-trigger="change" hx-include="#claim-filter-form" hx-push-url="true">
                     <option value="">All Insurers</option>
                     {% for insurer in insurer_options %}
                     <option value="{{ insurer }}" {% if request.GET.insurer_name == insurer %}selected{% endif %}>
@@ -81,21 +81,21 @@
 
                 <label for="discharge_date">Discharge Date</label>
                 <input type="date" name="discharge_date" id="discharge_date" hx-get="{% url 'claim-list' %}"
-                    hx-target="#claims-table-container" hx-trigger="change delay:1s" hx-include="#claim-filter-form">
+                    hx-target="#claims-table-container" hx-trigger="change delay:1s" hx-include="#claim-filter-form" hx-push-url="true">
 
 
                 <div>
                     <label>Billed Amount Range</label>
                     <input type="number" id="min_billed_amount" name="min_billed_amount" placeholder="Min" step="0.01"
-                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form" >
+                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
                     <input type="number" id="max_billed_amount" name="max_billed_amount" placeholder="Max" step="0.01"
-                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form">
+                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
 
                     <label>Paid Amount Range</label>
                     <input type="number" id="min_paid_amount" name="min_paid_amount" placeholder="Min" step="0.01"
-                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form">
+                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
                     <input type="number" id="max_paid_amount" name="max_paid_amount" placeholder="Max" step="0.01"
-                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form">
+                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
                 </div>
 
             </div>

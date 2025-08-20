@@ -101,6 +101,12 @@ class ClaimListView(ListView):
         # Get distinct insurer names for dropdown
         context['insurer_options'] = Claim.objects.values_list(
             'insurer_name', flat=True).distinct().order_by('insurer_name')
+        
+        # query string without page parameter for pagination
+        get_copy = self.request.GET.copy()
+        get_copy.pop('page', None)  # Remove page if it exists
+        context['query_string'] = get_copy.urlencode()
+
         return context
 
     def render_to_response(self, context, **response_kwargs):
