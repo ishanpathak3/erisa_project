@@ -55,6 +55,11 @@ class ClaimListView(ListView):
         status_filter = self.request.GET.get('status')
         flag_status = self.request.GET.get('flag_status')
         insurer_name = self.request.GET.get('insurer_name')
+        discharge_date = self.request.GET.get('discharge_date')
+        min_billed_amount = self.request.GET.get('min_billed_amount')
+        max_billed_amount = self.request.GET.get('max_billed_amount')
+        min_paid_amount = self.request.GET.get('min_paid_amount')
+        max_paid_amount = self.request.GET.get('max_paid_amount')
 
         if search_query:
             queryset = queryset.filter(
@@ -73,15 +78,31 @@ class ClaimListView(ListView):
         if insurer_name:
             queryset = queryset.filter(insurer_name=insurer_name)
 
+        if discharge_date:
+            queryset = queryset.filter(discharge_date=discharge_date)
+
+        if min_billed_amount:
+            queryset = queryset.filter(billed_amount__gte=min_billed_amount)
+
+        if max_billed_amount:
+            queryset = queryset.filter(billed_amount__lte=max_billed_amount)
+
+        if min_paid_amount:
+            queryset = queryset.filter(paid_amount__gte=min_paid_amount)
+
+        if max_paid_amount:
+            queryset = queryset.filter(paid_amount__lte=max_paid_amount)
+
         return queryset.order_by('-discharge_date')
         # return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         # Get distinct insurer names for dropdown
-        context['insurer_options'] = Claim.objects.values_list('insurer_name', flat=True).distinct().order_by('insurer_name')
-        return context 
-    
+        context['insurer_options'] = Claim.objects.values_list(
+            'insurer_name', flat=True).distinct().order_by('insurer_name')
+        return context
+
     def render_to_response(self, context, **response_kwargs):
         # Check if this is an HTMX request
         if self.request.headers.get('HX-Request'):

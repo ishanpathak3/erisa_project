@@ -79,8 +79,25 @@
                     {% endfor %}
                 </select>
 
-                <button class="filter-option">Option 2</button>
-                <button class="filter-option">Option 3</button>
+                <label for="discharge_date">Discharge Date</label>
+                <input type="date" name="discharge_date" id="discharge_date" hx-get="{% url 'claim-list' %}"
+                    hx-target="#claims-table-container" hx-trigger="change delay:1s" hx-include="#claim-filter-form">
+
+
+                <div>
+                    <label>Billed Amount Range</label>
+                    <input type="number" id="min_billed_amount" name="min_billed_amount" placeholder="Min" step="0.01"
+                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form" >
+                    <input type="number" id="max_billed_amount" name="max_billed_amount" placeholder="Max" step="0.01"
+                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form">
+
+                    <label>Paid Amount Range</label>
+                    <input type="number" id="min_paid_amount" name="min_paid_amount" placeholder="Min" step="0.01"
+                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form">
+                    <input type="number" id="max_paid_amount" name="max_paid_amount" placeholder="Max" step="0.01"
+                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form">
+                </div>
+
             </div>
         </form>
 
