@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Claims Management System</title>
+    <link rel="stylesheet" href="{% static 'claims/css/style.css' %}">
+</head>
+
+<body class="login-page">
+    <div class="login-auth-container">
+        <div class="login-auth-header">
+            <h1 class="login-auth-title">Claims Management System</h1>
+            <p class="login-auth-subtitle">Please sign in to your account</p>
+        </div>
+        
+        <form method="post" id="loginForm">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+                <div class="login-error-message">
+                    Invalid username or password. Please try again.
+                </div>
+            {% endif %}
+            
+            <div class="login-form-group">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+            </div>
+            
+            <div class="login-form-group">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                {{ form.password }}
+            </div>
+            
+            <button type="submit" class="login-auth-button" id="loginBtn">
+                Sign In
+            </button>
+        </form>
+        
+        <div class="login-signup-link">
+            <p>Don't have an account? <a href="{% url 'signup' %}">Create One Here</a></p>
+        </div>
+    </div>
+</body>
+
+
+
+
+
+
+</html>

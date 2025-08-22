@@ -1,8 +1,12 @@
 from django.views.generic import ListView
 from .models import Claim, ClaimDetail, Flag, Note
 from django.http import HttpResponse
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q, Count, Prefetch
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
+from .forms import SignUpForm
+from django.contrib.auth import login
 
 
 # helper method to chronologically order both notes and flags
@@ -33,7 +37,21 @@ def get_combined_activities(claim):
     return activities
 
 
-class ClaimListView(ListView):
+def signup_view(request):
+    if request.method == "POST":
+        form = SignUpForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)  # Log in immediately after signup
+            return redirect('claim-list')
+        
+    else:
+        form = SignUpForm()
+    return render(request, 'accounts/signup.html', {'form': form})
+
+
+class ClaimListView(LoginRequiredMixin, ListView):
+    login_url = 'login'
     model = Claim
     template_name = "claims/claim_list.html"
     context_object_name = "claims"
@@ -119,6 +137,7 @@ class ClaimListView(ListView):
         return super().render_to_response(context, **response_kwargs)
 
 
+@login_required(login_url='login')
 def claim_detail(request, claim_id):
     claim = get_object_or_404(Claim, id=claim_id)
     claim_detail = get_object_or_404(ClaimDetail, claim=claim)

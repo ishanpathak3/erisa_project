@@ -20,9 +20,28 @@
 </head>
 
 <body>
+    <header>
         <h1>Claims Management System</h1>
-        <div class="claims-wrapper" style="position: relative;">
-            <div class="search-filter" x-data="{ 
+        {% if request.user.is_authenticated %}
+        <div x-data>
+            <p>
+                <span class="greeting">Hello, <strong>{{ request.user.username }}</strong> 👋</span>
+            </p>
+            <button x-on:click="if (confirm('Are you sure you want to log out?')) { $refs.logoutForm.submit() }"
+                class="logout-button">
+                Logout
+            </button>
+
+            <form x-ref="logoutForm" method="POST" action="{% url 'logout' %}" style="display: none;" @submit.prevent>
+                {% csrf_token %}
+            </form>
+        </div>
+        {% endif %}
+    </header>
+
+
+    <div class="claims-wrapper" style="position: relative;">
+        <div class="search-filter" x-data="{ 
                 showFilters: false,
     
                 clearAll() {
@@ -36,87 +55,87 @@
                     });
                 }
             }">
-                <form id="claim-filter-form" method="get" @submit.prevent>
-                    <input type="text" name="search" placeholder="Search by patient or claim ID..." class="search-input"
-                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                        hx-trigger="keyup changed delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
+            <form id="claim-filter-form" method="get" @submit.prevent>
+                <input type="text" name="search" placeholder="Search by patient or claim ID..." class="search-input"
+                    hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
+                    hx-trigger="keyup changed delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
 
-                    <button @click="showFilters = !showFilters" class="filter-button">
-                        <i class="fas fa-filter"></i> Filters
-                    </button>
+                <button @click="showFilters = !showFilters" class="filter-button">
+                    <i class="fas fa-filter"></i> Filters
+                </button>
 
-                    <button type="button" class="clear-button" @click="clearAll()">
-                        <i class="fas fa-times"></i> Clear All
-                    </button>
+                <button type="button" class="clear-button" @click="clearAll()">
+                    <i class="fas fa-times"></i> Clear All
+                </button>
 
-                    <div x-show="showFilters" x-transition.opacity.duration.300ms class="filter-container">
-                        <div class="filter-group">
-                            <label>Status</label>
-                            <select name="status">
-                                <option value="">All Statuses</option>
-                                <option value="Denied">Denied</option>
-                                <option value="Paid">Paid</option>
-                                <option value="Under Review">Under Review</option>
-                            </select>
-                        </div>
+                <div x-show="showFilters" x-transition.opacity.duration.300ms class="filter-container">
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select name="status">
+                            <option value="">All Statuses</option>
+                            <option value="Denied">Denied</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Under Review">Under Review</option>
+                        </select>
+                    </div>
 
-                        <div class="filter-group">
-                            <label>Flag Status</label>
-                            <select name="flag_status">
-                                <option value="">Flag Status</option>
-                                <option value="flagged">Flagged Only</option>
-                                <option value="unflagged">Unflagged Only</option>
-                            </select>
-                        </div>
+                    <div class="filter-group">
+                        <label>Flag Status</label>
+                        <select name="flag_status">
+                            <option value="">Flag Status</option>
+                            <option value="flagged">Flagged Only</option>
+                            <option value="unflagged">Unflagged Only</option>
+                        </select>
+                    </div>
 
-                        <div class="filter-group">
-                            <label>Insurer</label>
-                            <select name="insurer_name">
-                                <option value="">All Insurers</option>
-                                {% for insurer in insurer_options %}
-                                <option value="{{ insurer }}" {% if request.GET.insurer_name == insurer %}selected{% endif%}>
-                                    {{ insurer }}
-                                </option>
-                                {% endfor %}
-                            </select>
-                        </div>
+                    <div class="filter-group">
+                        <label>Insurer</label>
+                        <select name="insurer_name">
+                            <option value="">All Insurers</option>
+                            {% for insurer in insurer_options %}
+                            <option value="{{ insurer }}" {% if request.GET.insurer_name == insurer %}selected{% endif%}>
+                                {{ insurer }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
 
-                        <div class="filter-group">
-                            <label for="discharge_date">Discharge Date</label>
-                            <input type="date" name="discharge_date" id="discharge_date">
-                        </div>
+                    <div class="filter-group">
+                        <label for="discharge_date">Discharge Date</label>
+                        <input type="date" name="discharge_date" id="discharge_date">
+                    </div>
 
-                        <div class="filter-group">
-                            <label>Billed Amount Range</label>
-                            <div class="range-inputs">
-                                <input type="number" name="min_billed_amount" placeholder="Min" step="0.01">
-                                <input type="number" name="max_billed_amount" placeholder="Max" step="0.01">
-                            </div>
-                        </div>
-
-                        <div class="filter-group">
-                            <label>Paid Amount Range</label>
-                            <div class="range-inputs">
-                                <input type="number" name="min_paid_amount" placeholder="Min" step="0.01">
-                                <input type="number" name="max_paid_amount" placeholder="Max" step="0.01">
-                            </div>
-                        </div>
-
-                        <div class="filter-actions">
-                            <button type="button" class="apply-filters-button" @click="showFilters = false"
-                                hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                                hx-include="#claim-filter-form" hx-push-url="true">
-                                <i class="fas fa-check"></i> APPLY FILTERS
-                            </button>
+                    <div class="filter-group">
+                        <label>Billed Amount Range</label>
+                        <div class="range-inputs">
+                            <input type="number" name="min_billed_amount" placeholder="Min" step="0.01">
+                            <input type="number" name="max_billed_amount" placeholder="Max" step="0.01">
                         </div>
                     </div>
-                </form>
-            </div>
 
-            {% include "claims/claim_table.html" %}
+                    <div class="filter-group">
+                        <label>Paid Amount Range</label>
+                        <div class="range-inputs">
+                            <input type="number" name="min_paid_amount" placeholder="Min" step="0.01">
+                            <input type="number" name="max_paid_amount" placeholder="Max" step="0.01">
+                        </div>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="button" class="apply-filters-button" @click="showFilters = false"
+                            hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
+                            hx-include="#claim-filter-form" hx-push-url="true">
+                            <i class="fas fa-check"></i> APPLY FILTERS
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
 
-        <div id="claim-detail-modal" class="modal-container"></div>
+        {% include "claims/claim_table.html" %}
+    </div>
+
+    <div id="claim-detail-modal" class="modal-container"></div>
 
     <script src="https://unpkg.com/htmx.org@1.7.0"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@2.8.2/dist/alpine.min.js" defer></script>

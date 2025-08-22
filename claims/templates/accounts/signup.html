@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Claims Management System</title>
+    <link rel="stylesheet" href="{% static 'claims/css/style.css' %}">
+</head>
+
+<body class="signup-page">
+        <div class="signup-auth-container" x-data="{ 
+        hideErrors: function() {
+            // Hide non-field errors
+            const nonFieldErrors = document.querySelector('.signup-error-message');
+            if (nonFieldErrors) nonFieldErrors.style.display = 'none';
+            
+            // Hide all field-specific errors
+            document.querySelectorAll('.errorlist').forEach(el => el.style.display = 'none');
+        },
+    }">
+        <div class="signup-auth-header">
+            <h1 class="signup-auth-title">Claims Management System</h1>
+            <p class="signup-auth-subtitle">Create your account</p>
+        </div>
+
+        <form method="post" @click="hideErrors()" @keydown="hideErrors()">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="signup-error-message">
+                <ul>
+                    {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="signup-form-group">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {% if form.username.help_text %}
+                <div class="helptext">{{ form.username.help_text }}</div>
+                {% endif %}
+                {{ form.username.errors }}
+            </div>
+
+            {% if form.email %}
+            <div class="signup-form-group">
+                <label for="{{ form.email.id_for_label }}">Email</label>
+                {{ form.email }}
+                {% if form.email.help_text %}
+                <div class="helptext">{{ form.email.help_text }}</div>
+                {% endif %}
+                {{ form.email.errors }}
+            </div>
+            {% endif %}
+
+            <div class="signup-form-group">
+                <label for="{{ form.password1.id_for_label }}">Password</label>
+                {{ form.password1 }}
+                {% if form.password1.help_text %}
+                <div class="helptext">{{ form.password1.help_text }}</div>
+                {% endif %}
+                {{ form.password1.errors }}
+            </div>
+
+            <div class="signup-form-group">
+                <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                {{ form.password2 }}
+                {% if form.password2.help_text %}
+                <div class="helptext">{{ form.password2.help_text }}</div>
+                {% endif %}
+                {{ form.password2.errors }}
+            </div>
+
+            <button type="submit" class="signup-auth-button">
+                Create Account
+            </button>
+        </form>
+
+        <div class="signup-login-link">
+            <p>Already have an account? <a href="{% url 'login' %}">Sign in here</a></p>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@2.8.2/dist/alpine.min.js" defer></script>
+</body>
+
+</html>
