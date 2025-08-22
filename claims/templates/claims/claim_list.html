@@ -1,3 +1,4 @@
+{% load static %}
 {% load humanize %}
 <!DOCTYPE html>
 <html lang="en">
@@ -6,9 +7,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ERISA Project</title>
-    <script src="https://unpkg.com/htmx.org@1.7.0"></script>
-    <script src="https://cdn.jsdelivr.net/npm/alpinejs@2.8.2/dist/alpine.min.js" defer></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'claims/css/style.css' %}">
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -20,95 +20,106 @@
 </head>
 
 <body>
-    <h2>Claims Management System</h2>
-    <div class="search-filter" x-data="{ 
-        showFilters: false,
+        <h1>Claims Management System</h1>
+        <div class="claims-wrapper" style="position: relative;">
+            <div class="search-filter" x-data="{ 
+                showFilters: false,
     
-        clearSearch() {
-            document.querySelector('#claim-filter-form').reset();
-            window.history.replaceState({}, '', '{{ request.path }}');
+                clearAll() {
+                    document.querySelector('#claim-filter-form').reset();
+                    window.history.replaceState({}, '', '{{ request.path }}');
+                    // Trigger HTMX request to clear URL
+                    htmx.ajax('GET', '{{ request.path }}', {
+                        target: '#claims-table-container',
+                        swap: 'outerHTML',
+                        values: {}
+                    });
+                }
+            }">
+                <form id="claim-filter-form" method="get" @submit.prevent>
+                    <input type="text" name="search" placeholder="Search by patient or claim ID..." class="search-input"
+                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
+                        hx-trigger="keyup changed delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
 
-            // Trigger HTMX request to clear URL
-            htmx.ajax('GET', '{{ request.path }}', {
-                target: '#claims-table-container',
-                swap: 'outerHTML',
-                values: {}
-            });
-        }
-     }">
+                    <button @click="showFilters = !showFilters" class="filter-button">
+                        <i class="fas fa-filter"></i> Filters
+                    </button>
 
+                    <button type="button" class="clear-button" @click="clearAll()">
+                        <i class="fas fa-times"></i> Clear All
+                    </button>
 
-        <form id="claim-filter-form" method="get" @submit.prevent>
+                    <div x-show="showFilters" x-transition.opacity.duration.300ms class="filter-container">
+                        <div class="filter-group">
+                            <label>Status</label>
+                            <select name="status">
+                                <option value="">All Statuses</option>
+                                <option value="Denied">Denied</option>
+                                <option value="Paid">Paid</option>
+                                <option value="Under Review">Under Review</option>
+                            </select>
+                        </div>
 
-            <input type="text" name="search" placeholder="Search by patient or claim ID..." class="search-input"
-                hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                hx-trigger="keyup changed delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
+                        <div class="filter-group">
+                            <label>Flag Status</label>
+                            <select name="flag_status">
+                                <option value="">Flag Status</option>
+                                <option value="flagged">Flagged Only</option>
+                                <option value="unflagged">Unflagged Only</option>
+                            </select>
+                        </div>
 
-            <button @click="showFilters = !showFilters" class="filter-button">
-                <i class="fas fa-filter"></i> Filters
-            </button>
+                        <div class="filter-group">
+                            <label>Insurer</label>
+                            <select name="insurer_name">
+                                <option value="">All Insurers</option>
+                                {% for insurer in insurer_options %}
+                                <option value="{{ insurer }}" {% if request.GET.insurer_name == insurer %}selected{% endif%}>
+                                    {{ insurer }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
 
-            <button type="button" class="clear-button" @click="clearSearch()">
-                <i class="fas fa-times"></i> Clear All
-            </button>
+                        <div class="filter-group">
+                            <label for="discharge_date">Discharge Date</label>
+                            <input type="date" name="discharge_date" id="discharge_date">
+                        </div>
 
-            <div x-show="showFilters" x-transition class="filter-container">
+                        <div class="filter-group">
+                            <label>Billed Amount Range</label>
+                            <div class="range-inputs">
+                                <input type="number" name="min_billed_amount" placeholder="Min" step="0.01">
+                                <input type="number" name="max_billed_amount" placeholder="Max" step="0.01">
+                            </div>
+                        </div>
 
-                <select name="status" hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                    hx-swap="outerHTML" hx-trigger="change" hx-include="#claim-filter-form" hx-push-url="true">
-                    <option value="">All Statuses</option>
-                    <option value="Denied">Denied</option>
-                    <option value="Paid">Paid</option>
-                    <option value="Under Review">Under Review</option>
-                </select>
+                        <div class="filter-group">
+                            <label>Paid Amount Range</label>
+                            <div class="range-inputs">
+                                <input type="number" name="min_paid_amount" placeholder="Min" step="0.01">
+                                <input type="number" name="max_paid_amount" placeholder="Max" step="0.01">
+                            </div>
+                        </div>
 
-                <select name="flag_status" hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                    hx-swap="outerHTML" hx-trigger="change" hx-include="#claim-filter-form" hx-push-url="true">
-                    <option value="">Flag Status</option>
-                    <option value="flagged">Flagged Only</option>
-                    <option value="unflagged">Unflagged Only</option>
-                </select>
-
-                <select name="insurer_name" hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
-                    hx-swap="outerHTML" hx-trigger="change" hx-include="#claim-filter-form" hx-push-url="true">
-                    <option value="">All Insurers</option>
-                    {% for insurer in insurer_options %}
-                    <option value="{{ insurer }}" {% if request.GET.insurer_name == insurer %}selected{% endif %}>
-                        {{ insurer }}
-                    </option>
-                    {% endfor %}
-                </select>
-
-                <label for="discharge_date">Discharge Date</label>
-                <input type="date" name="discharge_date" id="discharge_date" hx-get="{% url 'claim-list' %}"
-                    hx-target="#claims-table-container" hx-trigger="change delay:1s" hx-include="#claim-filter-form" hx-push-url="true">
-
-
-                <div>
-                    <label>Billed Amount Range</label>
-                    <input type="number" id="min_billed_amount" name="min_billed_amount" placeholder="Min" step="0.01"
-                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
-                    <input type="number" id="max_billed_amount" name="max_billed_amount" placeholder="Max" step="0.01"
-                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
-
-                    <label>Paid Amount Range</label>
-                    <input type="number" id="min_paid_amount" name="min_paid_amount" placeholder="Min" step="0.01"
-                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
-                    <input type="number" id="max_paid_amount" name="max_paid_amount" placeholder="Max" step="0.01"
-                        hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container" hx-trigger="change delay:500ms" hx-include="#claim-filter-form" hx-push-url="true">
-                </div>
-
+                        <div class="filter-actions">
+                            <button type="button" class="apply-filters-button" @click="showFilters = false"
+                                hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
+                                hx-include="#claim-filter-form" hx-push-url="true">
+                                <i class="fas fa-check"></i> APPLY FILTERS
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
-        </form>
 
-    </div>
-    {% include "claims/claim_table.html" %}
+            {% include "claims/claim_table.html" %}
+        </div>
 
+        <div id="claim-detail-modal" class="modal-container"></div>
 
-    <div id="claim-detail-container">
-    </div>
-
-
+    <script src="https://unpkg.com/htmx.org@1.7.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@2.8.2/dist/alpine.min.js" defer></script>
 </body>
 
 </html>

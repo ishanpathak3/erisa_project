@@ -1,5 +1,7 @@
-{% load humanize%}
+{% load static %}
+{% load humanize %}
 <div id="claims-table-container">
+    {% if claims %}
     <table>
         <thead>
             <tr>
@@ -13,7 +15,7 @@
                 <th>Actions</th>
             </tr>
         </thead>
-        <tbody id="claims-table-conntainer">
+        <tbody>
             {% for c in claims %}
             <tr>
                 <td>{{ c.id }}</td>
@@ -22,18 +24,17 @@
                 <td>${{ c.paid_amount|floatformat:2|intcomma }}</td>
                 <td>
                     {% if c.status == "Denied" %}
-                    <span>{{ c.status }}</span>
+                    <span class="status-denied">{{ c.status }}</span>
                     {% elif c.status == "Paid" %}
-                    <span>{{ c.status }}</span>
+                    <span class="status-paid">{{ c.status }}</span>
                     {% else %}
-                    <span>{{ c.status }}</span>
+                    <span class="status-under-review">{{ c.status }}</span>
                     {% endif %}
                 </td>
                 <td>{{ c.insurer_name }}</td>
                 <td>{{ c.discharge_date|date:"F j, Y" }}</td>
                 <td>
-                    <button hx-get="{% url 'claim_detail' c.id %}" hx-target="#claim-detail-container"
-                        hx-swap="innerHTML">
+                    <button hx-get="{% url 'claim_detail' c.id %}" hx-target="#claim-detail-modal" hx-swap="innerHTML" hx-trigger="click">
                         View
                     </button>
                     <span id="flag-icon-{{ c.id }}" class="flag-icon">
@@ -46,7 +47,9 @@
             {% endfor %}
         </tbody>
     </table>
-
+    {% else %}
+    <h2> No matches found</h2>
+    {% endif %}
     <!-- Pagination controls with HTMX attributes -->
     {% if is_paginated %}
     <div class="pagination">
@@ -54,7 +57,7 @@
             {% if page_obj.has_previous %}
             <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}"
                 hx-get="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}"
-                hx-target="#claims-table-container" hx-push-url="true">← Previous</a>
+                hx-target="#claims-table-container" hx-push-url="true" hx-swap="outerHTML">← Previous</a>
             {% else %}
             <span class="disabled">← Previous</span>
             {% endif %}
@@ -66,13 +69,14 @@
             {% if page_obj.has_next %}
             <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}"
                 hx-get="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}"
-                hx-target="#claims-table-container" hx-push-url="true">Next →</a>
+                hx-target="#claims-table-container" hx-push-url="true" hx-swap="outerHTML">Next →</a>
             {% else %}
             <span class="disabled">Next →</span>
             {% endif %}
         </span>
     </div>
     {% endif %}
+
 
     <!-- Loading indicator (hidden by default) -->
     <div class="loading-indicator" style="display: none;">

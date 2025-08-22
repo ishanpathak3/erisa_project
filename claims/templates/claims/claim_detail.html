@@ -1,104 +1,158 @@
+<!-- {% load static%} -->
 {% load humanize %}
-<div class="claim-details">
-    <h3>Claim Details for {{ claim.patient_name }}</h3>
-    <p><strong>CPT Codes:</strong> {{ claim_detail.cpt_codes }}</p>
-    <p><strong>Denial Reason:</strong> {{ claim_detail.denial_reason }}</p>
-    <p><strong>Claim Status:</strong> {{ claim.status }}</p>
-    <p><strong>Paid Amount:</strong> ${{ claim.paid_amount|floatformat:2|intcomma }}</p>
-    <p><strong>Discharge Date:</strong> {{ claim.discharge_date|date:"F j, Y" }}</p>
-</div>
 
-<div id="claim-interaction" class="claim-interaction">
-    <h4>Annotation and Notes</h4>
+<span class="close-btn" hx-get="{% url 'close_modal' %}" hx-target="#claim-detail-modal" hx-trigger="click"
+    hx-swap="innerHTML">&times;</span>
 
-    {% if combined_activities %}
-    <ul>
-        {% for activity in combined_activities %}
-        <li {% if activity.is_flag and activity.is_active %}style="color: red;" {% elif activity.is_flag and not
-            activity.is_active %}style="color: gray;" {% endif %}>
-            {% if activity.user %}
-            <strong>
-                {{ activity.user.username }}
-                {% if activity.is_flag %}
-                (
-                {% if activity.is_active %}
-                Flag
-                {% else %}
-                Previous Flag
-                {% endif %}
-                )
-                {% endif %}
-                :
-            </strong>
-            {% else %}
-            <strong>
-                Anonymous
-                {% if activity.is_flag %}
-                (
-                {% if activity.is_active %}
-                Flag
-                {% else %}
-                Previous Flag
-                {% endif %}
-                )
-                {% endif %}
-                :
-            </strong>
-            {% endif %}
+<div id="modal-body">
 
-            {{ activity.text }}
-            {% if activity.is_flag and not activity.is_active %}
-            <small>(Resolved)</small>
-            {% endif %}
-            <br>
-            <small>{{ activity.created_at|naturaltime }}</small>
-        </li>
-        {% endfor %}
-
-    </ul>
-    {% else %}
-    <p>No activities available for this claim.</p>
-    {% endif %}
-</div>
-
-<div class="quick-action">
-    <h4>Quick Actions</h4>
-
-    <!-- Flagging Action -->
-    <div id="flag-button-container">
-        <!-- display the unflagged state -->
-        {% if not claim.active_flags.exists %}
-        <form method="POST" action="{% url 'flag_claim' claim.id %}" hx-post="{% url 'flag_claim' claim.id %}"
-            hx-target="#flag-button-container" hx-swap="outerHTML">
-            {% csrf_token %}
-            <div id="reason-container">
-                <input type="text" name="reason" id="reason" required placeholder="Enter reason for flagging...">
+    <div class="modal-header">
+        <div class="claim-details">
+            <div class="claim-header">
+                <h3>Claim Details-{{ claim.id }}</h3>
+                <span
+                    class="header-status-badge {% if claim.status == 'Paid' %}header-status-paid{% elif claim.status == 'Under Review' %}header-status-under-review{% else %}header-status-denied{% endif %}">
+                    {% if claim.status == 'Paid' %}
+                    <span>✅</span>
+                    {% elif claim.status == 'Under Review' %}
+                    <span>⏳</span>
+                    {% elif claim.status == 'Denied' %}
+                    <span>❌</span>
+                    {% endif %}
+                    {{ claim.status }}
+                </span>
             </div>
-            <button type="submit" id="flag-btn">Flag this Claim</button>
-        </form>
-        {% endif %}
 
-        <!-- display the flagged state and unflagging functionality -->
-        {% if claim.active_flags.exists %}
-        <form method="POST" action="{% url 'unflag_claim' claim.id %}" hx-post="{% url 'unflag_claim' claim.id %}"
-            hx-target="#flag-button-container" hx-swap="outerHTML">
-            {% csrf_token %}
-            <button type="submit" id="unflag-btn">Unflag this Claim</button>
-        </form>
-        {% endif %}
-    </div>
+            <div class="detail-row">
+                <div class="detail-label">Patient:</div>
+                <div class="detail-value">{{ claim.patient_name }}</div>
+            </div>
+
+            <div class="denial-section">
+                <div class="denial-header">Denial Reason:</div>
+                <div class="denial-text">{{ claim_detail.denial_reason }}</div>
+            </div>
+
+            <div class="detail-row cpt-row">
+                <div class="detail-label">CPT Codes:</div>
+                <div class="detail-value">
+                    <div class="cpt-codes">
+                        {% for code in cpt_codes_list %}
+                        <span class="cpt-code">{{ code }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-row amount-row">
+                <div class="detail-label">Billed Amount:</div>
+                <div class="detail-value amount billed-amount">${{ claim.billed_amount|floatformat:2|intcomma }}</div>
+            </div>
+
+            <div class="detail-row amount-row">
+                <div class="detail-label">Paid Amount:</div>
+                <div class="detail-value amount paid-amount">${{ claim.paid_amount|floatformat:2|intcomma }}</div>
+            </div>
+
+            <div class="detail-row date-row">
+                <div class="detail-label">Discharge Date:</div>
+                <div class="detail-value date">{{ claim.discharge_date|date:"F j, Y" }}</div>
+            </div>
+        </div>
 
 
+        <div class="quick-action">
+            <h4>Quick Actions</h4>
 
-    <!-- Notes Action -->
-    <div class="notes-action">
-        <div id="note-form-container">
-            <form hx-post="{% url 'add_note' claim.id %}" hx-target="#note-form-container" hx-swap="outerHTML">
-                {% csrf_token %}
-                <input type="text" name="note_text" id="note_text" required placeholder="Add a note.....">
-                <button type="submit" id="add-note-button">Add Note</button>
-            </form>
+            <!-- Flagging Action -->
+            <div id="flag-button-container">
+                <!-- display the unflagged state -->
+                {% if not claim.active_flags.exists %}
+                <form method="POST" action="{% url 'flag_claim' claim.id %}" hx-post="{% url 'flag_claim' claim.id %}"
+                    hx-target="#flag-button-container" hx-swap="outerHTML">
+                    {% csrf_token %}
+                    <div id="reason-container">
+                        <input type="text" name="reason" id="reason" required
+                            placeholder="Enter reason for flagging...">
+                    </div>
+                    <button type="submit" id="flag-btn">Flag this Claim</button>
+                </form>
+                {% endif %}
+
+                <!-- display the flagged state and unflagging functionality -->
+                {% if claim.active_flags.exists %}
+                <form method="POST" action="{% url 'unflag_claim' claim.id %}"
+                    hx-post="{% url 'unflag_claim' claim.id %}" hx-target="#flag-button-container" hx-swap="outerHTML">
+                    {% csrf_token %}
+                    <button type="submit" id="unflag-btn">Unflag this Claim</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <!-- Notes Action -->
+            <div class="notes-action">
+                <div id="note-form-container">
+                    <form hx-post="{% url 'add_note' claim.id %}" hx-target="#note-form-container" hx-swap="outerHTML">
+                        {% csrf_token %}
+                        <textarea name="note_text" id="note_text" placeholder="Add your note here..." required></textarea>
+                        <button type="submit" id="add-note-button">Add Note</button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
+
+    <!-- Activities Section -->
+    <div id="claim-interaction" class="claim-interaction">
+        <h4>Annotation and Notes</h4>
+
+        {% if combined_activities %}
+        <ul>
+            {% for activity in combined_activities %}
+            <li {% if activity.is_flag and activity.is_active %}style="color: red;" {% elif activity.is_flag and not
+                activity.is_active %}style="color: gray;" {% endif %}>
+                {% if activity.user %}
+                <strong>
+                    {{ activity.user.username }}
+                    {% if activity.is_flag %}
+                    (
+                    {% if activity.is_active %}
+                    Flag
+                    {% else %}
+                    Previous Flag
+                    {% endif %}
+                    )
+                    {% endif %}
+                    :
+                </strong>
+                {% else %}
+                <strong>
+                    Anonymous
+                    {% if activity.is_flag %}
+                    (
+                    {% if activity.is_active %}
+                    Flag
+                    {% else %}
+                    Previous Flag
+                    {% endif %}
+                    )
+                    {% endif %}
+                    :
+                </strong>
+                {% endif %}
+
+                {{ activity.text }}
+                {% if activity.is_flag and not activity.is_active %}
+                <small>(Resolved)</small>
+                {% endif %}
+                <br>
+                <small>{{ activity.created_at|naturaltime }}</small>
+            </li>
+            {% endfor %}
+
+        </ul>
+        {% else %}
+        <p>No activities available for this claim.</p>
+        {% endif %}
+    </div>
 </div>
-</script>

@@ -1,16 +1,15 @@
 {% load humanize %}
+
 <div id="note-form-container">
-    <form hx-post="{% url 'add_note' claim.id %}" 
-          hx-target="#note-form-container" 
-          hx-swap="outerHTML">
+    <form hx-post="{% url 'add_note' claim.id %}" hx-target="#note-form-container" hx-swap="outerHTML">
         {% csrf_token %}
-        <input type="text" name="note_text" id="note_text" required placeholder="Add a note.....">
+        <textarea name="note_text" id="note_text" placeholder="Add your note here..." required></textarea>
         <button type="submit" id="add-note-button">Add Note</button>
     </form>
 </div>
 
 <div id="claim-interaction" class="claim-interaction" hx-swap-oob="true">
-   <h4>Annotation and Notes</h4>
+    <h4>Annotation and Notes</h4>
 
     {% if combined_activities %}
     <ul>

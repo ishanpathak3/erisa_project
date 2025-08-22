@@ -1,10 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
-# Create your models here.
+
 
 # model for claim list view
-
-
 class Claim(models.Model):
     STATUS_CHOICES = [
         ("Denied", "Denied"),

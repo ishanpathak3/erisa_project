@@ -37,7 +37,7 @@ class ClaimListView(ListView):
     model = Claim
     template_name = "claims/claim_list.html"
     context_object_name = "claims"
-    paginate_by = 15
+    paginate_by = 7
 
     def get_queryset(self):
 
@@ -127,10 +127,15 @@ def claim_detail(request, claim_id):
 
     combined_activities = get_combined_activities(claim)
 
+    cpt_codes_list = []
+    if hasattr(claim_detail, 'cpt_codes') and claim_detail.cpt_codes:
+        cpt_codes_list = [code.strip() for code in claim_detail.cpt_codes.split(',')]
+
     return render(request, 'claims/claim_detail.html', {
         'claim': claim,
         'claim_detail': claim_detail,
-        'combined_activities': combined_activities
+        'combined_activities': combined_activities,
+        'cpt_codes_list': cpt_codes_list
     })
 
 
@@ -203,3 +208,8 @@ def add_note(request, claim_id):
         'claim_detail': claim_detail,
         'combined_activities': combined_activities
     })
+
+
+def close_modal(request):
+    """Return empty content to close modal"""
+    return HttpResponse("")
