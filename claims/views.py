@@ -2,11 +2,14 @@ from django.views.generic import ListView
 from .models import Claim, ClaimDetail, Flag, Note
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
-from django.db.models import Q, Count, Prefetch
+from django.db.models import Q, Count, Prefetch, Sum, Count
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
+from django.contrib.admin.views.decorators import staff_member_required
 from .forms import SignUpForm
 from django.contrib.auth import login
+import json
+from django.db.models.functions import TruncMonth
 
 
 # helper method to chronologically order both notes and flags
@@ -36,18 +39,6 @@ def get_combined_activities(claim):
     activities.sort(key=lambda x: x['created_at'], reverse=True)
     return activities
 
-
-def signup_view(request):
-    if request.method == "POST":
-        form = SignUpForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            login(request, user)  # Log in immediately after signup
-            return redirect('claim-list')
-        
-    else:
-        form = SignUpForm()
-    return render(request, 'accounts/signup.html', {'form': form})
 
 
 class ClaimListView(LoginRequiredMixin, ListView):
@@ -232,3 +223,69 @@ def add_note(request, claim_id):
 def close_modal(request):
     """Return empty content to close modal"""
     return HttpResponse("")
+
+
+
+
+# Bonus Stuff for the challenge
+
+def signup_view(request):
+    if request.method == "POST":
+        form = SignUpForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)  # Log in immediately after signup
+            return redirect('claim-list')
+        
+    else:
+        form = SignUpForm()
+    return render(request, 'accounts/signup.html', {'form': form})
+
+
+
+
+@staff_member_required
+def dashboard_view(request):
+        total_claims = Claim.objects.count()
+        active_flags_count = Flag.objects.filter(is_active=True).count()
+        total_billed = Claim.objects.aggregate(Sum("billed_amount"))["billed_amount__sum"] or 0
+        total_paid = Claim.objects.aggregate(Sum("paid_amount"))["paid_amount__sum"] or 0
+        avg_underpayment = (total_billed - total_paid) / total_claims if total_claims else 0
+
+        active_flags = (
+            Flag.objects.filter(is_active=True)
+            .select_related('claim')
+            .order_by('-created_at')[:5]
+        )
+
+
+        insurer_stats = list(
+            Claim.objects.values('insurer_name').annotate(count=Count('id')).order_by('-count')
+        )
+        
+        insurer_labels = json.dumps([i['insurer_name'] for i in insurer_stats])
+        insurer_counts = json.dumps([i['count'] for i in insurer_stats])
+
+
+
+        timeline_stats = list(
+            Claim.objects.annotate(month=TruncMonth('discharge_date'))
+            .values('month')
+            .annotate(count=Count('id'))
+            .order_by('month')
+        )
+        timeline_labels = json.dumps([i['month'].strftime('%Y-%m') for i in timeline_stats])
+        timeline_counts = json.dumps([i['count'] for i in timeline_stats])
+        
+        return render(request, "accounts/dashboard.html", {
+            "total_claims": total_claims,
+            "active_flags_count": active_flags_count,
+            "total_billed": total_billed,
+            "total_paid": total_paid,
+            "avg_underpayment": avg_underpayment,
+            "active_flags": active_flags,
+            "insurer_labels": insurer_labels,
+            "insurer_counts": insurer_counts,
+            "timeline_labels": timeline_labels,
+            "timeline_counts": timeline_counts,
+        })
