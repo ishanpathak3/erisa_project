@@ -243,7 +243,7 @@ def signup_view(request):
 
 
 
-
+@login_required(login_url='login')
 @staff_member_required
 def dashboard_view(request):
         total_claims = Claim.objects.count()

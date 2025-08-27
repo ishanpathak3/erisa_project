@@ -1,98 +1,262 @@
+{% load static %}
 {% load humanize %}
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <title>Admin Dashboard</title>
+    <title>Admin Dashboard - Claims Management System</title>
+    <link rel="stylesheet" href="{% static 'claims/css/style.css' %}">
 </head>
 
-<body>
-    <h1>Admin Dashboard</h1>
-    <div>
-        <h2>Quick Stats </h2>
-        <p><strong>Total Claims:</strong> {{ total_claims|intcomma }}</p>
-        <p><strong>Active Flags:</strong> {{ active_flags_count|intcomma }}</p>
-        <p><strong>Total Billed:</strong> ${{ total_billed|floatformat:2|intcomma }}</p>
-        <p><strong>Total Paid:</strong> ${{ total_paid|floatformat:2|intcomma }}</p>
-        <p><strong>Average Underpayment:</strong> ${{ avg_underpayment|floatformat:2|intcomma }}</p>
-    </div>
+<body class="dashboard-page">
+    <!-- Header Section -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <h1 class="dashboard-title">Claims Management System</h1>
+            <div class="header-subtitle">Admin Dashboard</div>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'claim-list' %}" class="nav-button secondary-button">
+                Back to Claims
+            </a>
+        </div>
+    </header>
 
-    <div>
-        <h2>Recently Flagged Claims</h2>
-        {% if active_flags %}
-        <ul>
-            {% for flag in active_flags %}
-            <li>
-                <p><strong>Claim ID:</strong> {{ flag.claim.id }}</p>
-                <p><strong>Patient:</strong> {{ flag.claim.patient_name }}</p>
-                <p><strong>Status:</strong> {{ flag.claim.status }}</p>
-                <p><strong>Reason:</strong> {{ flag.reason }}</p>
-                <p><strong>Flagged At:</strong> {{ flag.created_at|date:"Y-m-d H:i" }}</p>
-                <p><a href="{% url 'claim_detail' flag.claim.id %}">View Claim</a></p>
-            </li>
-            {% endfor %}
-        </ul>
-        {% else %}
-        <p>No active flagged claims.</p>
-        {% endif %}
-    </div>
+    <!-- Main Dashboard Content -->
+    <main class="dashboard-main">
+        <!-- Quick Stats Section -->
+        <section class="stats-section">
+            <h2 class="section-title">System Overview</h2>
+            <div class="stats-grid">
+                <div class="sticky-note blue-note">
+                    <div class="sticky-pin"></div>
+                    <div class="sticky-content">
+                        <div class="sticky-value">{{ total_claims|intcomma }}</div>
+                        <div class="sticky-label">Total Claims</div>
+                    </div>
+                </div>
+                
+                <div class="sticky-note yellow-note">
+                    <div class="sticky-pin"></div>
+                    <div class="sticky-content">
+                        <div class="sticky-value">{{ active_flags_count|intcomma }}</div>
+                        <div class="sticky-label">Active Flags</div>
+                    </div>
+                </div>
+                
+                <div class="sticky-note green-note">
+                    <div class="sticky-pin"></div>
+                    <div class="sticky-content">
+                        <div class="sticky-value">${{ total_billed|floatformat:2|intcomma }}</div>
+                        <div class="sticky-label">Total Billed</div>
+                    </div>
+                </div>
+                
+                <div class="sticky-note mint-note">
+                    <div class="sticky-pin"></div>
+                    <div class="sticky-content">
+                        <div class="sticky-value">${{ total_paid|floatformat:2|intcomma }}</div>
+                        <div class="sticky-label">Total Paid</div>
+                    </div>
+                </div>
+                
+                <div class="sticky-note orange-note">
+                    <div class="sticky-pin"></div>
+                    <div class="sticky-content">
+                        <div class="sticky-value">${{ avg_underpayment|floatformat:2|intcomma }}</div>
+                        <div class="sticky-label">Avg Underpayment</div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-    <div x-data>
-        <h2>Charts</h2>
+        <!-- Content Grid -->
+        <div class="dashboard-grid">
+            <!-- Charts Section -->
+            <section class="charts-section">
+                <h2 class="section-title">Analytics</h2>
+                
+                <div class="chart-container">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Claims by Insurance Provider</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="insurerChart" x-ref="insurerChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <h3 class="chart-title">Claims Timeline</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="timelineChart" x-ref="timelineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-        <h3>Claims by Insurance</h3>
-        <canvas x-ref="insurerChart"></canvas>
-        <script>
-            const ilabels = {{insurer_labels| safe}}
-            const idata = {{insurer_counts| safe}}
-         
+            <!-- Recent Flags Section -->
+            <section class="flags-section">
+                <h2 class="section-title">Recent Flagged Claims</h2>
+                <div class="flags-container">
+                    {% if active_flags %}
+                        <div class="flags-list">
+                            {% for flag in active_flags %}
+                            <div class="flag-item">
+                                <div class="flag-header">
+                                    <div class="flag-id">
+                                        <span class="flag-badge">ID: {{ flag.claim.id }}</span>
+                                        <div class="flag-patient">{{ flag.claim.patient_name }}</div>
+                                    </div>
+                                    <div class="flag-status">
+                                        <span class="status-badge status-{{ flag.claim.status|lower|cut:' ' }}">
+                                            {{ flag.claim.status }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="flag-content">
+                                    <div class="flag-reason">
+                                        <strong>Reason:</strong> {{ flag.reason }}
+                                    </div>
+                                    <div class="flag-meta">
+                                        <span class="flag-date">{{ flag.created_at|date:"M j, Y H:i" }}</span>
+                                        <a href="#" class="flag-link">
+                                            View Details →
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="no-flags">
+                            <div class="no-flags-icon">✨</div>
+                            <div class="no-flags-text">No active flagged claims</div>
+                            <div class="no-flags-subtitle">All claims are currently in good standing</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </main>
 
-            document.addEventListener('alpine:init', () => {
-                const ctx = document.querySelector('[x-ref="insurerChart"]').getContext('2d');
-                new Chart(ctx, {
-                    type: 'pie',
-                    data: {
-                        labels: ilabels,
-                        datasets: [{
-                            data: idata,
-                            backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40']
-                        }]
-                    }
-                });
-            });
-        </script>
-
-        <h3>Claims Over Time</h3>
-        <canvas x-ref="timelineChart"></canvas>
-
-        <script>
-            const tlabels = {{ timeline_labels|safe }};
-            const tdata = {{ timeline_counts| safe }};
-            document.addEventListener('alpine:init', () => {
-                const ctx = document.querySelector('[x-ref="timelineChart"]').getContext('2d');
-                new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: tlabels,
-                        datasets: [{
-                            label: 'Claims per Month',
-                            data: tdata,
-                            fill: false,
-                            borderColor: 'rgb(75, 192, 192)',
-                            tension: 0.1
-                        }]
-                    }
-                });
-            });
-
-        </script>
-
-    </div>
-
-
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-</body>
+    <script>
+        document.addEventListener('alpine:init', () => {
+            const ilabels = {{ insurer_labels|safe }};
+            const idata = {{ insurer_counts|safe }};
+            const tlabels = {{ timeline_labels|safe }};
+            const tdata = {{ timeline_counts|safe }};
 
+            const colors = {
+                primary: '#003366',
+                primaryLight: '#7ab1e8',
+                accent: '#FF7043',
+                accentAlt: '#FFA500',
+                success: '#388E3C',
+                warning: '#FFEB3B',
+                error: '#D32F2F',
+                soft: '#F0F8FF'
+            };
+
+            // Insurer pie chart
+            const insurerCtx = document.getElementById('insurerChart').getContext('2d');
+            new Chart(insurerCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ilabels,
+                    datasets: [{
+                        data: idata,
+                        backgroundColor: [
+                            colors.primary,
+                            colors.accent,
+                            colors.success,
+                            colors.warning,
+                            colors.primaryLight,
+                            colors.accentAlt
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Timeline line chart
+            const timelineCtx = document.getElementById('timelineChart').getContext('2d');
+            new Chart(timelineCtx, {
+                type: 'line',
+                data: {
+                    labels: tlabels,
+                    datasets: [{
+                        label: 'Claims per Month',
+                        data: tdata,
+                        borderColor: colors.primary,
+                        backgroundColor: colors.soft,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: colors.accent,
+                        pointBorderColor: colors.primary,
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#DCDCDC'
+                            },
+                            ticks: {
+                                color: '#333333'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: '#DCDCDC'
+                            },
+                            ticks: {
+                                color: '#333333'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
 </html>
+
+
+
+        
+
+   
+
+    
+
+     
