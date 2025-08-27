@@ -18,8 +18,5 @@ urlpatterns = [
     path('close-modal/', views.close_modal, name='close_modal'),
 
     path('dashboard/', views.dashboard_view, name="dashboard"),
+    path('trigger-500/', views.trigger_500_error, name='trigger_500'),
 ]
-
-
-if settings.DEBUG:
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

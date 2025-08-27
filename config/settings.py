@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,9 +25,14 @@ SECRET_KEY = 'django-insecure--%1@(u_yi57)f36yzy!1=5^ux2ygz8tb(5!-_9%$n@)6ysddb1
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
+# DEBUG = False
 
-ALLOWED_HOSTS = []
 
+# ALLOWED_HOSTS = ['*']
+
+# # Error Handling
+# HANDLER404 = 'claims.views.custom_404'
+# HANDLER500 = 'claims.views.custom_500'
 
 # Application definition
 
@@ -118,6 +124,16 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
 STATIC_URL = '/static/'
+
+
+# Directory to store static files (in development)
+# STATICFILES_DIRS = [
+#     os.path.join(BASE_DIR, 'claims/static'),  # This points to your 'static/' directory
+# ]
+
+# # Directory where collected static files will be stored in production
+# STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field

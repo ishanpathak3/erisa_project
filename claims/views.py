@@ -10,6 +10,7 @@ from .forms import SignUpForm
 from django.contrib.auth import login
 import json
 from django.db.models.functions import TruncMonth
+from django.http import Http404
 
 
 # helper method to chronologically order both notes and flags
@@ -289,3 +290,19 @@ def dashboard_view(request):
             "timeline_labels": timeline_labels,
             "timeline_counts": timeline_counts,
         })
+
+
+def custom_404(request, exception):
+    return render(request, '404.html', status=404)
+
+def custom_500(request):
+    return render(request, '500.html', status=500)
+
+
+
+
+def trigger_500_error(request):
+    print("Dev")
+    raise Exception("This is a simulated 500 error")
+  
+
