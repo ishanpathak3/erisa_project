@@ -17,7 +17,7 @@
         </thead>
         <tbody>
             {% for c in claims %}
-            <tr>
+            <tr hx-get="{% url 'claim_detail' c.id %}" hx-target="#claim-detail-modal" hx-swap="innerHTML" hx-trigger="click">
                 <td>{{ c.id }}</td>
                 <td>{{ c.patient_name }}</td>
                 <td>${{ c.billed_amount|floatformat:2|intcomma }}</td>
@@ -34,7 +34,7 @@
                 <td>{{ c.insurer_name }}</td>
                 <td>{{ c.discharge_date|date:"F j, Y" }}</td>
                 <td>
-                    <button hx-get="{% url 'claim_detail' c.id %}" hx-target="#claim-detail-modal" hx-swap="innerHTML" hx-trigger="click">
+                    <button>
                         View
                     </button>
                     <span id="flag-icon-{{ c.id }}" class="flag-icon">
