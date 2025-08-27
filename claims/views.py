@@ -142,11 +142,14 @@ def claim_detail(request, claim_id):
     if hasattr(claim_detail, 'cpt_codes') and claim_detail.cpt_codes:
         cpt_codes_list = [code.strip() for code in claim_detail.cpt_codes.split(',')]
 
+    can_unflag = request.user.is_staff or claim.flags.filter(user=request.user, is_active=True).exists()
+
     return render(request, 'claims/claim_detail.html', {
         'claim': claim,
         'claim_detail': claim_detail,
         'combined_activities': combined_activities,
-        'cpt_codes_list': cpt_codes_list
+        'cpt_codes_list': cpt_codes_list,
+        'can_unflag': can_unflag
     })
 
 

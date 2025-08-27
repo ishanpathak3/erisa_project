@@ -84,7 +84,9 @@
                 <form method="POST" action="{% url 'unflag_claim' claim.id %}"
                     hx-post="{% url 'unflag_claim' claim.id %}" hx-target="#flag-button-container" hx-swap="outerHTML">
                     {% csrf_token %}
-                    <button type="submit" id="unflag-btn">Unflag this Claim</button>
+                    <button type="submit" id="unflag-btn" {% if not can_unflag %} disabled {% endif %}>
+                        Unflag this Claim
+                    </button>
                 </form>
                 {% endif %}
             </div>
@@ -94,7 +96,8 @@
                 <div id="note-form-container">
                     <form hx-post="{% url 'add_note' claim.id %}" hx-target="#note-form-container" hx-swap="outerHTML">
                         {% csrf_token %}
-                        <textarea name="note_text" id="note_text" placeholder="Add your note here..." required></textarea>
+                        <textarea name="note_text" id="note_text" placeholder="Add your note here..."
+                            required></textarea>
                         <button type="submit" id="add-note-button">Add Note</button>
                     </form>
                 </div>
