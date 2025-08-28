@@ -47,7 +47,7 @@ class ClaimListView(LoginRequiredMixin, ListView):
     model = Claim
     template_name = "claims/claim_list.html"
     context_object_name = "claims"
-    paginate_by = 7
+    paginate_by = 10
 
     def get_queryset(self):
 

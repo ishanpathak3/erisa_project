@@ -75,11 +75,12 @@
                     <i class="fas fa-filter"></i> Filters
                 </button>
 
-                <button type="button" class="clear-button" @click="clearAll()">
+                <button type="button" class="clear-button" @click="clearAll(); showFilters = false">
                     <i class="fas fa-times"></i> Clear All
                 </button>
 
                 <div x-show="showFilters" x-transition.opacity.duration.300ms class="filter-container">
+                    <span @click="showFilters = !showFilters; clearAll()" class="close-btn-filter">&times;</span>
                     <div class="filter-group">
                         <label>Status</label>
                         <select name="status">

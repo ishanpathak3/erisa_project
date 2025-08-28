@@ -18,11 +18,11 @@
         <tbody>
             {% for c in claims %}
             <tr hx-get="{% url 'claim_detail' c.id %}" hx-target="#claim-detail-modal" hx-swap="innerHTML" hx-trigger="click">
-                <td>{{ c.id }}</td>
-                <td>{{ c.patient_name }}</td>
-                <td>${{ c.billed_amount|floatformat:2|intcomma }}</td>
-                <td>${{ c.paid_amount|floatformat:2|intcomma }}</td>
-                <td>
+                <td data-label="Claim ID">{{ c.id }}</td>
+                <td data-label="Patient">{{ c.patient_name }}</td>
+                <td data-label="Billed">${{ c.billed_amount|floatformat:2|intcomma }}</td>
+                <td data-label="Paid">${{ c.paid_amount|floatformat:2|intcomma }}</td>
+                <td data-label="Status">
                     {% if c.status == "Denied" %}
                     <span class="status-denied">{{ c.status }}</span>
                     {% elif c.status == "Paid" %}
@@ -31,15 +31,15 @@
                     <span class="status-under-review">{{ c.status }}</span>
                     {% endif %}
                 </td>
-                <td>{{ c.insurer_name }}</td>
-                <td>{{ c.discharge_date|date:"F j, Y" }}</td>
-                <td>
+                <td data-label="Insurer">{{ c.insurer_name }}</td>
+                <td data-label="Discharge">{{ c.discharge_date|date:"F j, Y" }}</td>
+                <td data-label="Actions">
                     <button>
                         View
                     </button>
                     <span id="flag-icon-{{ c.id }}" class="flag-icon">
                         {% if c.active_flags %}
-                        <i class="fas fa-flag" style="color: red; margin-left: 10px;"></i>
+                        <i class="fas fa-flag" style="color: red;"></i>
                         {% endif %}
                     </span>
                 </td>
@@ -48,8 +48,9 @@
         </tbody>
     </table>
     {% else %}
-    <h2> No matches found</h2>
+    <h2>No matches found</h2>
     {% endif %}
+    
     <!-- Pagination controls with HTMX attributes -->
     {% if is_paginated %}
     <div class="pagination">
@@ -62,9 +63,9 @@
             <span class="disabled">← Previous</span>
             {% endif %}
         </span>
-
+        
         <span class="current-page">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-
+        
         <span>
             {% if page_obj.has_next %}
             <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}"
@@ -76,11 +77,4 @@
         </span>
     </div>
     {% endif %}
-
-
-    <!-- Loading indicator (hidden by default) -->
-    <div class="loading-indicator" style="display: none;">
-        Loading...
-    </div>
-
 </div>
