@@ -63,7 +63,7 @@
     </header>
 
 
-    <div class="claims-wrapper" style="position: relative;">
+    <main class="claims-wrapper">
         <div class="search-filter" x-data="{ 
                 showFilters: false,
     
@@ -149,7 +149,7 @@
                         <button type="button" class="apply-filters-button" @click="showFilters = false"
                             hx-get="{% url 'claim-list' %}" hx-target="#claims-table-container"
                             hx-include="#claim-filter-form" hx-push-url="true">
-                            <i class="fas fa-check"></i> APPLY FILTERS
+                            <i class="fas fa-check"></i> Apply Filters
                         </button>
                     </div>
                 </div>
@@ -157,7 +157,7 @@
         </div>
 
         {% include "claims/claim_table.html" %}
-    </div>
+    </main>
 
     <div id="claim-detail-modal" class="modal-container"></div>
 

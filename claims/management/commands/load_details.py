@@ -1,5 +1,6 @@
 import json
 import csv
+
 from django.core.management.base import BaseCommand
 from claims.models import Claim, ClaimDetail
 
