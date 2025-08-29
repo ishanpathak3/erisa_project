@@ -12,6 +12,17 @@ body {
     padding: 10px;
 }
 
+.mobile-msg {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 10px;
+    font-size: 14px;
+    text-align: center;
+    width: 100%;
+}
+
 header {
     display: flex;
     flex-direction: column;
@@ -217,7 +228,7 @@ p {
     gap: 20px;
 }
 
-.close-btn-filter{
+.close-btn-filter {
     position: fixed;
     top: 10px;
     right: 15px;
@@ -398,9 +409,10 @@ p {
         z-index: 50;
     }
 
-    .filter-container > .close-btn-filter{
+    .close-btn-filter {
         display: none;
     }
+
     .filter-group {
         gap: 8px;
     }
@@ -743,7 +755,7 @@ td span:hover {
 
 .close-btn {
     position: fixed;
-    top:30px;
+    top: 30px;
     right: 20px;
     font-size: 24px;
     font-weight: bold;
@@ -1717,9 +1729,6 @@ flag-button-container {
 }
 
 
-
-
-
 /* Error Pages Styling */
 
 .error-page {
@@ -1730,16 +1739,16 @@ flag-button-container {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 16px;
 }
 
 .error-container {
     background: #FFFFFF;
-    padding: 3rem;
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0, 51, 102, 0.1);
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0, 51, 102, 0.1);
     width: 100%;
-    max-width: 500px;
+    max-width: 320px;
     border: 1px solid #DCDCDC;
     position: relative;
     overflow: hidden;
@@ -1752,14 +1761,14 @@ flag-button-container {
     top: 0;
     left: 0;
     right: 0;
-    height: 4px;
+    height: 3px;
     background: linear-gradient(90deg, #003366 0%, #004080 100%);
 }
 
 .error-icon {
-    font-size: 4rem;
+    font-size: 2.5rem;
     color: #FF7043;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     animation: bounce 2s infinite ease-in-out;
 }
 
@@ -1774,59 +1783,59 @@ flag-button-container {
     }
 
     40% {
-        transform: translateY(-15px);
+        transform: translateY(-10px);
     }
 
     60% {
-        transform: translateY(-5px);
+        transform: translateY(-3px);
     }
 }
 
 .error-code {
-    font-size: 3rem;
+    font-size: 2rem;
     font-weight: 700;
     color: #003366;
-    margin-bottom: 1rem;
-    letter-spacing: -1px;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.5px;
 }
 
 .error-title {
     color: #003366;
-    font-size: 1.5rem;
+    font-size: 1.125rem;
     font-weight: 600;
-    margin-bottom: 1rem;
-    letter-spacing: -0.5px;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.25px;
 }
 
 .error-message {
     color: #666666;
-    font-size: 1rem;
-    margin-bottom: 2rem;
-    line-height: 1.6;
+    font-size: 0.875rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
 }
 
 .error-details {
     background-color: #FFF5F5;
     border: 1px solid #FEB2B2;
-    border-left: 4px solid #D32F2F;
-    border-radius: 6px;
-    padding: 1rem;
-    margin-bottom: 2rem;
+    border-left: 3px solid #D32F2F;
+    border-radius: 4px;
+    padding: 0.75rem;
+    margin-bottom: 1.5rem;
     text-align: left;
 }
 
 .error-details h3 {
     color: #9A1C1C;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.375rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
 .error-details p {
     color: #7F1D1D;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     margin: 0;
 }
 
@@ -1834,35 +1843,136 @@ flag-button-container {
     background: linear-gradient(135deg, #003366, #004080);
     color: #FFFFFF;
     border: none;
-    padding: 14px 28px;
-    font-size: 1rem;
+    padding: 12px 20px;
+    font-size: 0.875rem;
     font-weight: 600;
     border-radius: 50px;
     cursor: pointer;
     transition: all 0.4s ease-in-out;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.6px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 12px rgba(0, 64, 128, 0.2);
+    box-shadow: 0 3px 8px rgba(0, 64, 128, 0.2);
     outline: none;
     border: 1px solid #FF7043;
     text-decoration: none;
-    height: 48px;
+    height: 40px;
     line-height: 1;
-    min-width: 140px;
+    min-width: 120px;
+    margin: 0.25rem;
 }
 
 .home-button:hover {
     background: linear-gradient(135deg, #004080, #003366);
-    box-shadow: 0 8px 24px rgba(0, 64, 128, 0.4);
-    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 64, 128, 0.4);
+    transform: translateY(-2px);
     border-color: #FFA500;
 }
 
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+}
 
 
+@media (min-width: 768px) {
+    .error-page {
+        padding: 20px;
+    }
+
+    .error-container {
+        padding: 2.5rem;
+        border-radius: 10px;
+        box-shadow: 0 8px 30px rgba(0, 51, 102, 0.1);
+        max-width: 420px;
+    }
+
+    .error-container::before {
+        height: 4px;
+    }
+
+    .error-icon {
+        font-size: 3.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    @keyframes bounce {
+
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+            transform: translateY(0);
+        }
+
+        40% {
+            transform: translateY(-12px);
+        }
+
+        60% {
+            transform: translateY(-4px);
+        }
+    }
+
+    .error-code {
+        font-size: 2.5rem;
+        margin-bottom: 0.875rem;
+        letter-spacing: -0.75px;
+    }
+
+    .error-title {
+        font-size: 1.375rem;
+        margin-bottom: 0.875rem;
+        letter-spacing: -0.375px;
+    }
+
+    .error-message {
+        font-size: 0.9375rem;
+        margin-bottom: 1.75rem;
+        line-height: 1.6;
+    }
+
+    .error-details {
+        border-left: 4px solid #D32F2F;
+        border-radius: 5px;
+        padding: 0.875rem;
+        margin-bottom: 1.75rem;
+    }
+
+    .error-details h3 {
+        font-size: 0.875rem;
+        margin-bottom: 0.4375rem;
+    }
+
+    .error-details p {
+        font-size: 0.875rem;
+    }
+
+    .home-button {
+        padding: 13px 24px;
+        font-size: 0.9375rem;
+        letter-spacing: 0.7px;
+        box-shadow: 0 3.5px 10px rgba(0, 64, 128, 0.2);
+        height: 44px;
+        min-width: 130px;
+    }
+
+    .home-button:hover {
+        box-shadow: 0 7px 20px rgba(0, 64, 128, 0.4);
+        transform: translateY(-2.5px);
+    }
+
+    .action-buttons {
+        flex-direction: row;
+        gap: 0.75rem;
+        justify-content: center;
+    }
+}
 
 
 /* login and signup page */
@@ -2229,6 +2339,7 @@ body.signup-page {
     .signup-auth-subtitle {
         text-align: center;
     }
+
     .login-auth-container:hover,
     .signup-auth-container:hover {
         transform: translateY(-2px);

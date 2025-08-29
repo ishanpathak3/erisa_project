@@ -8,7 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
 from .forms import SignUpForm
 from django.contrib.auth import login
-import json
+import json, re
 from django.db.models.functions import TruncMonth
 from django.http import Http404
 
@@ -106,6 +106,11 @@ class ClaimListView(LoginRequiredMixin, ListView):
         return queryset.order_by('-discharge_date')
         # return queryset
 
+    def is_desktop_device(self):
+        user_agent = self.request.META.get('HTTP_USER_AGENT', '').lower()
+        mobile_regex = r"(iphone|ipod|android|blackberry|windows phone|mobile)"
+        return not re.search(mobile_regex, user_agent)
+    
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         # Get distinct insurer names for dropdown
@@ -116,6 +121,8 @@ class ClaimListView(LoginRequiredMixin, ListView):
         get_copy = self.request.GET.copy()
         get_copy.pop('page', None)  # Remove page if it exists
         context['query_string'] = get_copy.urlencode()
+
+        context['is_desktop'] = self.is_desktop_device()
 
         return context
 
@@ -302,10 +309,12 @@ def custom_500(request):
     return render(request, '500.html', status=500)
 
 
+def error(request):
+    return render(request, '404.html')
 
 
 def trigger_500_error(request):
-    print("Dev")
-    raise Exception("This is a simulated 500 error")
-  
+    return render(request, '500.html')
+    
+
 

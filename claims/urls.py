@@ -19,4 +19,6 @@ urlpatterns = [
 
     path('dashboard/', views.dashboard_view, name="dashboard"),
     path('trigger-500/', views.trigger_500_error, name='trigger_500'),
+    path('error/', views.error, name='error'),
+
 ]

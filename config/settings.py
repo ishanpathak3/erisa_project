@@ -55,6 +55,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -127,12 +128,12 @@ STATIC_URL = '/static/'
 
 
 # Directory to store static files (in development)
-# STATICFILES_DIRS = [
-#     os.path.join(BASE_DIR, 'claims/static'),  # This points to your 'static/' directory
-# ]
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'claims/static'),  # This points to your 'static/' directory
+]
 
-# # Directory where collected static files will be stored in production
-# STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+# Directory where collected static files will be stored in production
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 
 # Default primary key field type

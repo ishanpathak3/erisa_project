@@ -29,9 +29,21 @@
             </p>
 
 
-            <div class="buttons-container">
+            <div class="buttons-container" x-data="{ showInfo: false }">
                 {% if request.user.is_staff %}
-                <a href="{% url 'dashboard' %}" class="nav-button dashboard-button">Dashboard</a>
+                    {% if is_desktop %}
+                        <a href="{% url 'dashboard' %}" class="nav-button dashboard-button">Dashboard</a>
+                    {% else%}
+
+                    <!-- Mobile: fake Dashboard button -->
+                        <span class="nav-button dashboard-button" @click="showInfo = !showInfo">
+                            Dashboard
+                        </span>
+
+                        <div x-show="showInfo" x-transition.opacity.duration.300ms class="mobile-msg">
+                            Dashboard is only available on desktop. You can still work on claims here.
+                        </div>
+                    {% endif %}
                 {% endif %}
 
 
