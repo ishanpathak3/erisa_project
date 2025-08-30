@@ -1,0 +1,1 @@
+web: gunicorn erisa_project.wsgi --log-file -

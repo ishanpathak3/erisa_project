@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 
 from pathlib import Path
 import os
+from decouple import config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,18 +22,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure--%1@(u_yi57)f36yzy!1=5^ux2ygz8tb(5!-_9%$n@)6ysddb1'
+SECRET_KEY = config('SECRET_KEY', default='unsafe-key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config('DEBUG', default=False, cast=bool)
 # DEBUG = False
 
 
-# ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['.onrender.com', 'localhost']
 
 # # Error Handling
-# HANDLER404 = 'claims.views.custom_404'
-# HANDLER500 = 'claims.views.custom_500'
+HANDLER404 = 'claims.views.custom_404'
+HANDLER500 = 'claims.views.custom_500'
 
 # Application definition
 
@@ -47,15 +48,16 @@ INSTALLED_APPS = [
     'claims'
 ]
 
+
 MIDDLEWARE = [
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',    
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -126,12 +128,6 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 
-
-# Directory to store static files (in development)
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'claims/static'),  # This points to your 'static/' directory
-]
-
 # Directory where collected static files will be stored in production
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
@@ -145,3 +141,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGIN_URL = 'login'               # named URL pattern for login page
 LOGIN_REDIRECT_URL = 'claim-list' # where to go after login
 LOGOUT_REDIRECT_URL = 'login'     # where to go after logout
+
+
+# Static files storage
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
