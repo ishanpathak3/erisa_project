@@ -2,7 +2,17 @@
 
 A lightweight, functional web application built for the ERISA Recovery Dev Challenge. This demo mimics the core workflow of analyzing insurance claims, featuring a dynamic list view, detailed claim inspection, and user annotation capabilities—all without full page reloads thanks to HTMX.
 
-**Live Demo Preview:** Pending....
+**Live Demo Preview:** 
+
+- Render Demo: https://erisa-project.onrender.com/
+- Replit Demo: https://replit.com/join/mkxyxpwbzq-pathakishan333
+
+
+**Demo Admin Credentials:** 
+
+- **Render**: admin / Eris@123
+- **Replit**: admin / admin123
+
 
 ---
 ## 🎯 Features Overview
@@ -176,7 +186,7 @@ Visit `http://127.0.0.1:8000` to view the application.
 
 # 🏆 Challenge Submission
 
-**Submission Date:**  
+**Submission Date:**  September 3, 2025
 **Challenge:** ERISA Recovery Dev Challenge 2025  
 
 **Challenge Requirements Met:**
